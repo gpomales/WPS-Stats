@@ -1,1 +1,68 @@
 # WPS-Stats
+
+Sistema de estadísticas de la Liga de Waterpolo Superior (Liga WPS): una app
+para que los oficiales de mesa registren cada jugada, y una web pública con
+estadísticas de equipos y jugadores en tiempo real.
+
+## Cómo está armado
+
+| Pieza | Qué hace | Dónde vive |
+| --- | --- | --- |
+| Base de datos (Supabase / Postgres) | Guarda jugadores, equipos, rosters, juegos y cada jugada. Calcula las estadísticas con vistas SQL. | `supabase/migrations/` |
+| App web (React + Vite + TypeScript) | Administración (hoy), mesa offline (fase 2) y web pública (fase 3). | `src/` |
+
+**Idea central:** cada jugada es una fila en la tabla `events`, con el jugador
+protagonista y "el otro lado" (quien provocó la expulsión, quien perdió la
+bola, el portero que atajó...). Las estadísticas no se guardan: se calculan
+de los eventos. Corregir un error = editar o borrar la jugada.
+
+**Seguridad:** cualquiera puede leer (la web es pública). Solo los usuarios
+que están en la tabla `staff` pueden escribir. Esto lo hace cumplir la propia
+base de datos con Row Level Security, no la app.
+
+## Archivos importantes
+
+- `supabase/migrations/20261214000000_esquema_inicial.sql`: tablas y reglas de seguridad.
+- `supabase/migrations/20261214000100_vistas_estadisticas.sql`: cómo se calcula cada estadística.
+- `supabase/migrations/20261214000200_funciones_admin.sql`: precarga de rosters al crear un juego y cambios de equipo.
+- `supabase/seed.sql`: datos ficticios para pruebas locales.
+- `src/pages/admin/`: pantallas de administración.
+
+## Conectarlo a tu proyecto de Supabase (una sola vez)
+
+1. Instala dependencias: `npm install`
+2. Conecta la CLI a tu proyecto (te pide la contraseña de la base de datos):
+   ```
+   npx supabase login
+   npx supabase link --project-ref TU-PROJECT-REF
+   ```
+   El *project ref* es la parte de la URL del panel: `supabase.com/dashboard/project/<ref>`.
+3. Sube el esquema: `npx supabase db push`
+4. Crea tu usuario: en el panel, **Authentication > Users > Add user**.
+5. Hazte administrador: en **SQL Editor**, corre
+   ```sql
+   insert into staff (user_id, role, name)
+   select id, 'admin', 'Gerardo' from auth.users where email = 'TU-CORREO';
+   ```
+6. Copia `.env.example` a `.env.local` y llena la URL y la *anon key*
+   (**Project Settings > API**). Nunca uses la *service_role key* en la app.
+7. Corre la app: `npm run dev` y abre http://localhost:5173/admin
+
+## Orden para cargar la liga
+
+1. **Temporadas**: crea la temporada (ej. 2027) y márcala activa.
+2. **Equipos**: crea cada equipo.
+3. **Jugadores**: crea cada jugador y completa su perfil.
+4. **Equipos > Roster**: añade jugadores con su número de gorro. Si un jugador
+   ya está en otro equipo, el sistema lo registra como cambio de equipo y sus
+   estadísticas lo siguen.
+5. **Juegos**: crea el juego escogiendo local y visitante. Los rosters de
+   ambos se precargan solos.
+
+## Fases
+
+1. ✅ Base de datos y administración
+2. App de mesa offline
+3. Web pública en vivo
+4. Estadísticas de temporada, líderes y perfiles públicos
+5. Índice de impacto propio (el plus/minus está en pausa)
