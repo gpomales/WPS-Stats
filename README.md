@@ -48,6 +48,15 @@ base de datos con Row Level Security, no la app.
    (**Project Settings > API**). Nunca uses la *service_role key* en la app.
 7. Corre la app: `npm run dev` y abre http://localhost:5173/admin
 
+## Publicar en Cloudflare
+
+La app se publica como Worker de Cloudflare (gratis) usando `wrangler.jsonc`.
+
+1. **Workers & Pages > Create application > From Git repository**, escoge este repo.
+2. Build command: `npm run build`. Deploy command: `npx wrangler deploy` (viene por defecto).
+3. En **Settings > Build > Build variables and secrets** añade `VITE_SUPABASE_URL` y
+   `VITE_SUPABASE_ANON_KEY`, y vuelve a correr el deploy.
+
 ## Orden para cargar la liga
 
 1. **Temporadas**: crea la temporada (ej. 2027) y márcala activa.

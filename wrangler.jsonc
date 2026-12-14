@@ -1,0 +1,13 @@
+// Configuración para publicar la app en Cloudflare Workers (solo archivos
+// estáticos, sin código de servidor). Cloudflare corre `npm run build` y
+// luego `npx wrangler deploy`, que sube la carpeta dist/.
+{
+  "name": "wps-stats",
+  "compatibility_date": "2026-12-14",
+  "assets": {
+    "directory": "./dist/",
+    // Cualquier ruta desconocida (/admin/jugadores, etc.) devuelve index.html
+    // y React Router se encarga de mostrar la pantalla correcta.
+    "not_found_handling": "single-page-application"
+  }
+}
