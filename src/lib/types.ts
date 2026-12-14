@@ -1,6 +1,6 @@
 // Tipos que reflejan las tablas de supabase/migrations.
 
-export type PlayerPosition = 'portero' | 'boya' | 'defensa_boya' | 'ala' | 'punto' | 'utilidad'
+export type PlayerPosition = 'boya' | 'defensa_central' | 'atacante' | 'portero' | 'utility'
 export type Hand = 'derecha' | 'izquierda'
 export type GameStatus = 'programado' | 'en_vivo' | 'final' | 'validado'
 
@@ -20,6 +20,7 @@ export interface Team {
   primary_color: string | null
   secondary_color: string | null
   home_pool: string | null
+  town: string | null
 }
 
 export interface Player {
@@ -31,7 +32,7 @@ export interface Player {
   country: string | null
   position: PlayerPosition | null
   hand: Hand | null
-  height_cm: number | null
+  height_in: number | null // estatura en pulgadas
   photo_url: string | null
   bio: string | null
   instagram: string | null
@@ -62,13 +63,16 @@ export interface Game {
 }
 
 export const POSITIONS: { value: PlayerPosition; label: string }[] = [
-  { value: 'portero', label: 'Portero' },
   { value: 'boya', label: 'Boya (centro)' },
-  { value: 'defensa_boya', label: 'Defensa de boya' },
-  { value: 'ala', label: 'Ala' },
-  { value: 'punto', label: 'Punto' },
-  { value: 'utilidad', label: 'Utilidad' },
+  { value: 'defensa_central', label: 'Defensa central' },
+  { value: 'atacante', label: 'Atacante' },
+  { value: 'portero', label: 'Portero' },
+  { value: 'utility', label: 'Utility' },
 ]
+
+// 71 -> 5'11"
+export const formatHeight = (inches: number | null) =>
+  inches ? `${Math.floor(inches / 12)}'${inches % 12}"` : '—'
 
 export const STATUS_LABELS: Record<GameStatus, string> = {
   programado: 'Programado',

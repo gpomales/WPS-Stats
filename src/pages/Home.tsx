@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import { useTable } from '../lib/useTable'
+import { useRealtime } from '../lib/useRealtime'
 import type { Game, Team } from '../lib/types'
 import { STATUS_LABELS } from '../lib/types'
 
@@ -15,6 +16,12 @@ export default function Home() {
   const games = useTable<Game>('games', 'scheduled_at', false)
   const teams = useTable<Team>('teams', 'name')
   const scores = useTable<Score>('game_scores', 'game_id')
+
+  // Cuando la mesa cambia un juego o registra una jugada, recargamos.
+  useRealtime(['games', 'events'], () => {
+    void games.reload()
+    void scores.reload()
+  })
 
   const team = (id: string) => teams.rows.find((t) => t.id === id)
   const score = (id: string) => scores.rows.find((s) => s.game_id === id)
@@ -32,7 +39,8 @@ export default function Home() {
           return (
             <li key={g.id}>
               <span className="muted">
-                {g.game_number ? `Juego #${g.game_number}` : 'Juego'} · {STATUS_LABELS[g.status]}
+                {g.game_number ? `Juego #${g.game_number}` : 'Juego'} ·{' '}
+                {g.status === 'en_vivo' ? <span className="live">● EN VIVO</span> : STATUS_LABELS[g.status]}
               </span>
               <span className="matchup">
                 {team(g.home_team_id)?.name} <b>{s?.home_score ?? 0}</b> – <b>{s?.away_score ?? 0}</b>{' '}

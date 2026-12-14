@@ -69,14 +69,37 @@ export default function PlayerEdit() {
             <option value="izquierda">Izquierda</option>
           </select>
         </label>
-        <label>
-          Estatura (cm)
-          <input
-            type="number"
-            value={player.height_cm ?? ''}
-            onChange={(e) => set('height_cm', e.target.value ? Number(e.target.value) : null)}
-          />
-        </label>
+        <div className="height">
+          <span>Estatura</span>
+          <div className="row">
+            <input
+              type="number"
+              min={4}
+              max={7}
+              placeholder="pies"
+              value={player.height_in ? Math.floor(player.height_in / 12) : ''}
+              onChange={(e) => {
+                const ft = Number(e.target.value) || 0
+                const inch = (player.height_in ?? 0) % 12
+                set('height_in', ft ? ft * 12 + inch : null)
+              }}
+            />
+            <span>pies</span>
+            <input
+              type="number"
+              min={0}
+              max={11}
+              placeholder="pulg."
+              value={player.height_in ? player.height_in % 12 : ''}
+              onChange={(e) => {
+                const ft = Math.floor((player.height_in ?? 0) / 12)
+                const inch = Math.min(11, Math.max(0, Number(e.target.value) || 0))
+                set('height_in', ft ? ft * 12 + inch : null)
+              }}
+            />
+            <span>pulg.</span>
+          </div>
+        </div>
         <label>Foto (URL)<input {...text('photo_url')} /></label>
         <label>Instagram<input {...text('instagram')} /></label>
         <label className="check">
@@ -95,7 +118,7 @@ export default function PlayerEdit() {
       <ul>
         {history.map((r) => (
           <li key={r.id}>
-            {r.seasons.name} · {r.teams.name} · gorro #{r.cap_number ?? '—'} · desde {r.joined_on}
+            {r.seasons?.name} · {r.teams?.name} · gorro #{r.cap_number ?? '—'} · desde {r.joined_on}
             {r.left_on ? ` hasta ${r.left_on}` : ' (actual)'}
           </li>
         ))}

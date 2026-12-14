@@ -38,3 +38,9 @@ th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--bor
 .games { list-style: none; padding: 0; }
 .games li { background: white; border: 1px solid var(--borde); border-radius: 8px; padding: 12px; margin-bottom: 8px; display: flex; flex-direction: column; }
 .matchup { font-size: 1.15rem; }
+.height { display: flex; flex-direction: column; gap: 4px; font-size: 0.9rem; }
+.height input { width: 58px; }
+.height .row { flex-wrap: nowrap; gap: 6px; }
+.edit-team { margin-bottom: 16px; }
+.edit-team summary { cursor: pointer; color: var(--azul); margin-bottom: 8px; }
+.live { color: #c62828; font-weight: 700; }

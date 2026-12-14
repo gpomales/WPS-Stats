@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react
 import { Link, useParams } from 'react-router'
 import { supabase } from '../../lib/supabase'
 import { useTable } from '../../lib/useTable'
+import TeamInfoForm from './TeamInfoForm'
 import { playerName, type Player, type Roster, type Season, type Team } from '../../lib/types'
 
 export default function TeamDetail() {
@@ -84,7 +85,14 @@ export default function TeamDetail() {
   return (
     <>
       <p><Link to="/admin/equipos">← Equipos</Link></p>
-      <h1 style={{ borderLeft: `8px solid ${team.primary_color ?? '#999'}`, paddingLeft: 12 }}>{team.name}</h1>
+      <h1 style={{ borderLeft: `8px solid ${team.primary_color ?? '#999'}`, paddingLeft: 12 }}>
+        {team.name} {team.town && <span className="muted">· {team.town}</span>}
+      </h1>
+
+      <details className="edit-team">
+        <summary>Editar datos del equipo</summary>
+        <TeamInfoForm key={team.id} team={team} onSaved={teams.reload} />
+      </details>
 
       <label className="inline">
         Temporada{' '}
