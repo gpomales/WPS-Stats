@@ -1,0 +1,40 @@
+:root {
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: #1b2430;
+  background: #f4f7fa;
+  --azul: #0b4f8a;
+  --borde: #d5dde6;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+a { color: var(--azul); }
+.container { max-width: 1000px; margin: 0 auto; padding: 24px 16px; }
+.narrow { max-width: 380px; }
+.topbar { display: flex; gap: 24px; align-items: center; padding: 12px 24px; background: var(--azul); color: white; flex-wrap: wrap; }
+.topbar nav { display: flex; gap: 16px; flex: 1; }
+.topbar a { color: #cfe3f7; text-decoration: none; }
+.topbar a.active { color: white; font-weight: 600; text-decoration: underline; }
+.topbar .link { color: white; }
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.between { justify-content: space-between; }
+.stack { display: flex; flex-direction: column; gap: 12px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin-bottom: 24px; }
+.grid .full { grid-column: 1 / -1; }
+label { display: flex; flex-direction: column; gap: 4px; font-size: 0.9rem; }
+label.check, label.inline { flex-direction: row; align-items: center; gap: 8px; }
+input, select, textarea, button { font: inherit; padding: 8px 10px; border: 1px solid var(--borde); border-radius: 6px; background: white; }
+button { background: var(--azul); color: white; border: none; cursor: pointer; }
+button.link { background: none; color: var(--azul); padding: 0; text-decoration: underline; }
+.card { background: white; border: 1px solid var(--borde); border-radius: 8px; padding: 12px; margin-bottom: 16px; }
+.cards { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.cards .card { display: flex; flex-direction: column; gap: 6px; }
+table { width: 100%; border-collapse: collapse; background: white; margin-bottom: 16px; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--borde); }
+.search { width: 100%; margin-bottom: 12px; }
+.cap { width: 90px; }
+.tag { background: #e3eefa; color: var(--azul); border-radius: 4px; padding: 1px 6px; font-size: 0.8rem; }
+.muted { color: #66717d; }
+.error { color: #b3261e; }
+.games { list-style: none; padding: 0; }
+.games li { background: white; border: 1px solid var(--borde); border-radius: 8px; padding: 12px; margin-bottom: 8px; display: flex; flex-direction: column; }
+.matchup { font-size: 1.15rem; }
