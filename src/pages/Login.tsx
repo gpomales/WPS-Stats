@@ -11,7 +11,17 @@ export default function Login() {
   async function submit(e: FormEvent) {
     e.preventDefault()
     const { error } = await supabase.auth.signInWithPassword({ email, password })
-    if (error) setError('Correo o contraseña incorrectos')
+    if (error) {
+      // Traducimos los errores más comunes; si no, mostramos el original.
+      const msg = error.message.toLowerCase()
+      setError(
+        msg.includes('invalid login credentials')
+          ? 'Correo o contraseña incorrectos'
+          : msg.includes('email not confirmed')
+            ? 'Tu correo no está confirmado. Confírmalo en Supabase > Authentication > Users.'
+            : `No se pudo entrar: ${error.message}`,
+      )
+    }
     else navigate('/admin')
   }
 

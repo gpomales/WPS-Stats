@@ -12,10 +12,10 @@ insert into teams (id, name, short_name, primary_color) values
 insert into players (id, first_name, last_name, position, country, is_import) values
   ('00000000-0000-0000-0000-000000000b01', 'Carlos', 'Rivera',   'portero', 'PR', false),
   ('00000000-0000-0000-0000-000000000b02', 'Luis',   'Ortiz',    'boya',    'PR', false),
-  ('00000000-0000-0000-0000-000000000b03', 'Márton', 'Kovács',   'ala',     'HU', true),
+  ('00000000-0000-0000-0000-000000000b03', 'Márton', 'Kovács',   'atacante', 'HU', true),
   ('00000000-0000-0000-0000-000000000b04', 'José',   'Santiago', 'portero', 'PR', false),
-  ('00000000-0000-0000-0000-000000000b05', 'Andrés', 'Colón',    'punto',   'PR', false),
-  ('00000000-0000-0000-0000-000000000b06', 'Diego',  'Martínez', 'defensa_boya', 'ES', true);
+  ('00000000-0000-0000-0000-000000000b05', 'Andrés', 'Colón',    'atacante', 'PR', false),
+  ('00000000-0000-0000-0000-000000000b06', 'Diego',  'Martínez', 'defensa_central', 'ES', true);
 
 -- Kovács empieza en Tiburones y luego pasa a Delfines (cambio de equipo).
 insert into rosters (season_id, team_id, player_id, cap_number, joined_on, left_on) values
