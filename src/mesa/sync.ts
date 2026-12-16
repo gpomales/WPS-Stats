@@ -56,10 +56,30 @@ function toRow(e: LocalEvent) {
   }
 }
 
+// Cambios de estado del juego (en_vivo / final) pendientes de enviar.
+const STATUS_KEY = 'wps-pending-status'
+export function queueGameStatus(gameId: string, status: string) {
+  const pending = JSON.parse(localStorage.getItem(STATUS_KEY) ?? '{}') as Record<string, string>
+  pending[gameId] = status
+  localStorage.setItem(STATUS_KEY, JSON.stringify(pending))
+  void flush()
+}
+
+async function flushStatuses() {
+  const pending = JSON.parse(localStorage.getItem(STATUS_KEY) ?? '{}') as Record<string, string>
+  for (const [gameId, status] of Object.entries(pending)) {
+    const { error } = await supabase.from('games').update({ status }).eq('id', gameId)
+    if (error) throw error
+    delete pending[gameId]
+    localStorage.setItem(STATUS_KEY, JSON.stringify(pending))
+  }
+}
+
 export async function flush() {
   if (running) return
   running = true
   try {
+    if (navigator.onLine) await flushStatuses()
     const pending = await pendingEvents()
     emit({ pending: pending.length })
     if (pending.length === 0 || !navigator.onLine) return

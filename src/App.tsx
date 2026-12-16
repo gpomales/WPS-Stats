@@ -11,6 +11,7 @@ import Seasons from './pages/admin/Seasons'
 import Games from './pages/admin/Games'
 import MesaHome from './pages/mesa/MesaHome'
 import MesaGame from './pages/mesa/MesaGame'
+import GamePage from './pages/GamePage'
 
 // Exige sesión iniciada (personal de la liga)
 function RequireSession({ children }: { children: React.ReactNode }) {
@@ -66,6 +67,7 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Login />} />
+        <Route path="/juego/:id" element={<GamePage />} />
         <Route path="/mesa" element={<RequireSession><MesaHome /></RequireSession>} />
         <Route path="/mesa/:id" element={<RequireSession><MesaGame /></RequireSession>} />
         <Route path="/admin" element={<AdminLayout />}>

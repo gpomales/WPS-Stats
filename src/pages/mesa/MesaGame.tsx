@@ -1,14 +1,18 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { deviceId, gameEvents, saveEvent, type CachedGame, type EventType, type GamePlayer, type LocalEvent } from '../../mesa/db'
-import { loadGame, setGameStatus, watchGameEvents } from '../../mesa/gameData'
-import { flush } from '../../mesa/sync'
+import { loadGame, watchGameEvents } from '../../mesa/gameData'
+import { flush, queueGameStatus } from '../../mesa/sync'
 import { useSyncStatus } from '../../mesa/useSyncStatus'
-import { ACTIONS, ROLES, actionFor, describe, missingDetails, type ActionDef, type Role } from '../../mesa/actions'
+import {
+  ACTIONS, ROLES, TIMED, actionFor, describe, formatClock, missingDetails, periodName,
+  type ActionDef, type Role,
+} from '../../mesa/actions'
+import { POSITIONS } from '../../lib/types'
+import StatsBox from './StatsBox'
 import '../../mesa/mesa.css'
 
-const PERIODS = [1, 2, 3, 4, 5]
-const periodLabel = (p: number) => (p <= 4 ? `${p}` : 'TE')
+type Pending = ActionDef | 'tiempo_muerto' | null
 
 export default function MesaGame() {
   const { id: gameId } = useParams()
@@ -17,8 +21,8 @@ export default function MesaGame() {
   const [loaded, setLoaded] = useState(false)
   const [events, setEvents] = useState<LocalEvent[]>([])
   const [role, setRole] = useState<Role>(() => (localStorage.getItem('mesa-role') as Role) || 'todo')
-  const [period, setPeriod] = useState<number>(() => Number(localStorage.getItem(`mesa-period-${gameId}`)) || 1)
-  const [action, setAction] = useState<ActionDef | 'tiempo_muerto' | null>(null)
+  const [tab, setTab] = useState<'marcar' | 'roster'>('marcar')
+  const [action, setAction] = useState<Pending>(null)
   const [editingId, setEditingId] = useState<string | null>(null)
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
@@ -37,16 +41,25 @@ export default function MesaGame() {
     return watchGameEvents(gameId, () => void refresh())
   }, [gameId, refresh])
 
-  // Recargar la lista cuando el sincronizador termina un envío
   useEffect(() => {
     void refresh()
   }, [sync.pending, refresh])
 
   useEffect(() => localStorage.setItem('mesa-role', role), [role])
-  useEffect(() => localStorage.setItem(`mesa-period-${gameId}`, String(period)), [period, gameId])
 
   const live = useMemo(() => events.filter((e) => !e.deleted_at), [events])
   const editing = live.find((e) => e.id === editingId) ?? null
+
+  // ---- Estado del juego, calculado de las jugadas --------------------------
+  const starts = live.filter((e) => e.type === 'inicio_cuarto')
+  const started = starts.length > 0
+  const period = started ? Math.max(...starts.map((e) => e.period)) : 0
+  const inPlay = started && !live.some((e) => e.type === 'fin_cuarto' && e.period === period)
+  const finished = data?.game.status === 'final' || data?.game.status === 'validado'
+
+  // Portero activo = el último "cambio de portero" de cada equipo
+  const goalieOf = (teamId: string): string | null =>
+    [...live].reverse().find((e) => e.type === 'cambio' && e.details.portero && e.team_id === teamId)?.player_id ?? null
 
   if (!loaded) return <p className="mesa-msg">Cargando juego…</p>
   if (!data)
@@ -58,13 +71,11 @@ export default function MesaGame() {
     )
 
   const { home, away, players } = data
+  const teamName = (id: string | null) => (id === home.id ? home.short_name : id === away.id ? away.short_name : '')
   const teamPlayers = (teamId: string) => players.filter((p) => p.team_id === teamId)
   const opponentOf = (teamId: string) => (teamId === home.id ? away.id : home.id)
-  const goalieOf = (teamId: string) => {
-    const gks = teamPlayers(teamId).filter((p) => p.player.position === 'portero')
-    return (gks.find((p) => p.is_starter) ?? gks[0])?.player_id ?? null
-  }
   const score = (teamId: string) => live.filter((e) => e.type === 'gol' && e.team_id === teamId).length
+  const goaliesReady = Boolean(goalieOf(home.id) && goalieOf(away.id))
 
   // ---- Guardar jugadas -------------------------------------------------
   async function store(e: LocalEvent) {
@@ -77,7 +88,7 @@ export default function MesaGame() {
     return {
       id: crypto.randomUUID(),
       game_id: data!.id,
-      period,
+      period: Math.max(period, 1),
       clock_seconds: null,
       type,
       team_id: null,
@@ -92,29 +103,52 @@ export default function MesaGame() {
     }
   }
 
+  function chooseAction(a: Pending) {
+    setEditingId(null)
+    if (!inPlay && a !== 'tiempo_muerto') {
+      setNotice(started ? `Comienza el ${periodName(period + 1)} para marcar jugadas.` : 'Primero aprieta "Comenzar juego".')
+      return
+    }
+    if (a === 'tiempo_muerto' && !started) {
+      setNotice('Primero aprieta "Comenzar juego".')
+      return
+    }
+    setNotice(null)
+    setAction(a)
+  }
+
   async function pickPlayer(gp: GamePlayer) {
     if (!action || action === 'tiempo_muerto') return
+    const opp = opponentOf(gp.team_id)
     const e = newEvent(action.type, {
       team_id: gp.team_id,
       player_id: gp.player_id,
-      // En un gol, el portero que lo recibe se pone solo
-      other_player_id: action.type === 'gol' ? goalieOf(opponentOf(gp.team_id)) : null,
+      // En un gol, el portero activo contrario lo recibe
+      other_player_id: action.type === 'gol' ? goalieOf(opp) : null,
     })
     await store(e)
     setAction(null)
     setEditingId(e.id)
   }
 
-  async function timeout(teamId: string) {
-    await store(newEvent('tiempo_muerto', { team_id: teamId }))
+  // Pérdida por posesión (30 s): es del EQUIPO, no de un jugador
+  async function shotClock(teamId: string) {
+    await store(newEvent('perdida', { team_id: teamId, details: { kind: 'posesion' } }))
     setAction(null)
-    setNotice('Tiempo muerto registrado')
+    setNotice(`Pérdida por posesión (30 s) de ${teamName(teamId)}`)
+  }
+
+  async function timeout(teamId: string) {
+    const e = newEvent('tiempo_muerto', { team_id: teamId })
+    await store(e)
+    setAction(null)
+    setEditingId(e.id) // para poner el minuto si se quiere
   }
 
   async function update(patch: Partial<LocalEvent>) {
     if (!editing) return
-    const details: Record<string, unknown> = { ...editing.details, ...(patch.details ?? {}) }
-    for (const k of Object.keys(details)) if (details[k] == null) delete details[k] // quitar valores borrados
+    const details: Record<string, unknown> = { ...editing.details, ...patch.details }
+    for (const k of Object.keys(details)) if (details[k] == null) delete details[k]
     await store({ ...editing, ...patch, details })
   }
 
@@ -125,27 +159,53 @@ export default function MesaGame() {
   }
 
   async function undoLast() {
-    const mine = live.filter((e) => e.device_id === deviceId())
+    const mine = live.filter((e) => e.device_id === deviceId() && (actionFor(e.type) || e.type === 'tiempo_muerto'))
     const last = mine[mine.length - 1]
     if (last) {
       await remove(last)
-      setNotice(`Deshecho: ${describe(last, players)}`)
+      setNotice(`Deshecho: ${describe(last, players, teamName)}`)
     }
   }
 
-  async function changePeriod(p: number) {
-    if (p === period) return
-    setPeriod(p)
-    await store({ ...newEvent('inicio_cuarto', {}), period: p })
+  async function setGoalie(gp: GamePlayer) {
+    await store(newEvent('cambio', {
+      team_id: gp.team_id,
+      player_id: gp.player_id,
+      other_player_id: goalieOf(gp.team_id),
+      details: { portero: true },
+    }))
+    setNotice(`Portero activo de ${teamName(gp.team_id)}: #${gp.cap_number} ${gp.player.last_name}`)
   }
 
-  async function changeStatus(status: 'en_vivo' | 'final') {
-    try {
-      await setGameStatus(data!.id, status)
-      setData({ ...data!, game: { ...data!.game, status } })
-    } catch {
-      setNotice('Sin señal: no se pudo cambiar el estado del juego. Inténtalo luego.')
+  // ---- Cuartos -----------------------------------------------------------
+  async function startPeriod(p: number) {
+    if (p === 1) {
+      if (!goaliesReady) {
+        setTab('roster')
+        setNotice('Escoge el portero activo de cada equipo antes de comenzar.')
+        return
+      }
+      queueGameStatus(data!.id, 'en_vivo')
+      setData({ ...data!, game: { ...data!.game, status: 'en_vivo' } })
     }
+    await store(newEvent('inicio_cuarto', { period: p }))
+    setTab('marcar')
+    setEditingId(null)
+    setNotice(`Comenzó el ${periodName(p)}. ¿Quién ganó el sprint?`)
+    setAction(actionFor('sprint')!) // cada cuarto empieza con sprint
+  }
+
+  async function endPeriod() {
+    await store(newEvent('fin_cuarto', { period }))
+    setAction(null)
+    setEditingId(null)
+    setNotice(`Terminó el ${periodName(period)}.`)
+  }
+
+  function finishGame() {
+    queueGameStatus(data!.id, 'final')
+    setData({ ...data!, game: { ...data!.game, status: 'final' } })
+    setNotice('Juego finalizado.')
   }
 
   // ---- Piezas de la pantalla ---------------------------------------------
@@ -154,11 +214,7 @@ export default function MesaGame() {
       {teamPlayers(teamId)
         .filter((gp) => gp.player_id !== exclude)
         .map((gp) => (
-          <button
-            key={gp.player_id}
-            className={`cap ${selected === gp.player_id ? 'selected' : ''}`}
-            onClick={() => onPick(gp)}
-          >
+          <button key={gp.player_id} className={`cap ${selected === gp.player_id ? 'selected' : ''}`} onClick={() => onPick(gp)}>
             <b>{gp.cap_number}</b>
             <small>{gp.player.last_name}</small>
           </button>
@@ -166,7 +222,24 @@ export default function MesaGame() {
     </div>
   )
 
-  const actions = ACTIONS.filter((a) => a.roles.includes(role))
+  const periodControls = finished ? (
+    <span className="state">Final</span>
+  ) : !started ? (
+    <button className="go" onClick={() => startPeriod(1)}>Comenzar juego</button>
+  ) : inPlay ? (
+    <>
+      <span className="state">En juego · {periodName(period)}</span>
+      <button className="stop" onClick={endPeriod}>Terminar {periodName(period)}</button>
+    </>
+  ) : (
+    <>
+      <span className="state">Terminó el {periodName(period)}</span>
+      {period < 4 && <button className="go" onClick={() => startPeriod(period + 1)}>Comenzar {periodName(period + 1)}</button>}
+      {period >= 4 && <button className="go" onClick={() => startPeriod(period + 1)}>Comenzar tiempo extra</button>}
+      {period >= 4 && <button className="stop" onClick={finishGame}>Finalizar juego</button>}
+    </>
+  )
+
   const syncBadge = !sync.online ? (
     <span className="badge off">Sin señal · {sync.pending} por enviar</span>
   ) : sync.pending > 0 ? (
@@ -174,6 +247,9 @@ export default function MesaGame() {
   ) : (
     <span className="badge ok">Sincronizado</span>
   )
+
+  const actions = ACTIONS.filter((a) => a.roles.includes(role))
+  const locked = !inPlay
 
   return (
     <div className="mesa">
@@ -186,98 +262,136 @@ export default function MesaGame() {
           <b>{score(away.id)}</b>
           <span className="team away">{away.short_name}</span>
         </div>
-        <div className="periods">
-          Cuarto
-          {PERIODS.map((p) => (
-            <button key={p} className={p === period ? 'on' : ''} onClick={() => changePeriod(p)}>
-              {periodLabel(p)}
-            </button>
-          ))}
-        </div>
+        <div className="periods">{periodControls}</div>
         {syncBadge}
-        {data.game.status === 'programado' && <button onClick={() => changeStatus('en_vivo')}>Iniciar juego</button>}
-        {data.game.status === 'en_vivo' && <button className="secondary" onClick={() => changeStatus('final')}>Finalizar</button>}
       </header>
 
       <div className="mesa-body">
         <section className="mesa-main">
-          <div className="roles">
-            {ROLES.map((r) => (
-              <button key={r.value} className={role === r.value ? 'on' : ''} onClick={() => setRole(r.value)}>
-                {r.label}
-              </button>
-            ))}
-          </div>
-
-          <div className="actions">
-            {actions.map((a) => (
-              <button
-                key={a.type}
-                className={`action ${action !== 'tiempo_muerto' && action?.type === a.type ? 'on' : ''}`}
-                style={{ background: a.color }}
-                onClick={() => {
-                  setEditingId(null)
-                  setAction(a)
-                }}
-              >
-                {a.label}
-              </button>
-            ))}
-            <button className="action" style={{ background: '#37474f' }} onClick={() => { setEditingId(null); setAction('tiempo_muerto') }}>
-              Tiempo muerto
+          <div className="tabs">
+            <button className={tab === 'marcar' ? 'on' : ''} onClick={() => setTab('marcar')}>Marcar jugadas</button>
+            <button className={tab === 'roster' ? 'on' : ''} onClick={() => setTab('roster')}>
+              Roster y porteros {!goaliesReady && '⚠️'}
             </button>
-            <button className="action undo" onClick={undoLast}>↶ Deshacer</button>
           </div>
 
           {notice && <p className="notice" onClick={() => setNotice(null)}>{notice}</p>}
 
-          {action === 'tiempo_muerto' && (
-            <div className="panel">
-              <h3>¿Qué equipo pidió tiempo?</h3>
-              <div className="row">
-                <button className="big" onClick={() => timeout(home.id)}>{home.name}</button>
-                <button className="big" onClick={() => timeout(away.id)}>{away.name}</button>
-                <button className="link" onClick={() => setAction(null)}>Cancelar</button>
-              </div>
+          {tab === 'roster' && (
+            <div className="two-teams">
+              {[home, away].map((t) => (
+                <div key={t.id} className="panel">
+                  <h3>{t.name} ({t.id === home.id ? 'blanco' : 'oscuro'})</h3>
+                  <ul className="roster">
+                    {teamPlayers(t.id).map((gp) => {
+                      const active = goalieOf(t.id) === gp.player_id
+                      const isGk = gp.player.position === 'portero'
+                      return (
+                        <li key={gp.player_id} className={active ? 'active' : ''}>
+                          <b>#{gp.cap_number}</b> {gp.player.first_name} {gp.player.last_name}
+                          <small className="muted"> {POSITIONS.find((x) => x.value === gp.player.position)?.label ?? ''}</small>
+                          {active ? (
+                            <span className="tag">Portero activo</span>
+                          ) : (
+                            <button className={isGk ? '' : 'secondary'} onClick={() => setGoalie(gp)}>Poner de portero</button>
+                          )}
+                        </li>
+                      )
+                    })}
+                  </ul>
+                </div>
+              ))}
             </div>
           )}
 
-          {action && action !== 'tiempo_muerto' && (
-            <div className="panel">
-              <h3>{action.label}: {action.playerPrompt}</h3>
-              <div className="two-teams">
-                <div><h4>{home.name} (blanco)</h4>{capGrid(home.id, pickPlayer)}</div>
-                <div><h4>{away.name} (oscuro)</h4>{capGrid(away.id, pickPlayer)}</div>
+          {tab === 'marcar' && (
+            <>
+              <div className="roles">
+                {ROLES.map((r) => (
+                  <button key={r.value} className={role === r.value ? 'on' : ''} onClick={() => setRole(r.value)}>{r.label}</button>
+                ))}
               </div>
-              <button className="link" onClick={() => setAction(null)}>Cancelar</button>
-            </div>
+
+              <div className={`actions ${locked ? 'locked' : ''}`}>
+                {actions.map((a) => (
+                  <button
+                    key={a.type}
+                    className={`action ${action !== 'tiempo_muerto' && action?.type === a.type ? 'on' : ''}`}
+                    style={{ background: a.color }}
+                    onClick={() => chooseAction(a)}
+                  >
+                    {a.label}
+                  </button>
+                ))}
+                <button className="action" style={{ background: '#37474f' }} onClick={() => chooseAction('tiempo_muerto')}>
+                  Tiempo pedido
+                </button>
+                <button className="action undo" onClick={undoLast}>↶ Deshacer</button>
+              </div>
+
+              {action === 'tiempo_muerto' && (
+                <div className="panel">
+                  <h3>¿Qué equipo pidió tiempo?</h3>
+                  <div className="row">
+                    <button className="big" onClick={() => timeout(home.id)}>{home.name}</button>
+                    <button className="big" onClick={() => timeout(away.id)}>{away.name}</button>
+                    <button className="link" onClick={() => setAction(null)}>Cancelar</button>
+                  </div>
+                </div>
+              )}
+
+              {action && action !== 'tiempo_muerto' && (
+                <div className="panel">
+                  <h3>{action.label}: {action.playerPrompt}</h3>
+                  {action.type === 'perdida' && (
+                    <div className="chips shotclock">
+                      <span>Posesión (30 s), sin jugador:</span>
+                      <button onClick={() => shotClock(home.id)}>{home.short_name} (blanco)</button>
+                      <button onClick={() => shotClock(away.id)}>{away.short_name} (oscuro)</button>
+                    </div>
+                  )}
+                  <div className="two-teams">
+                    <div><h4>{home.name} (blanco)</h4>{capGrid(home.id, pickPlayer)}</div>
+                    <div><h4>{away.name} (oscuro)</h4>{capGrid(away.id, pickPlayer)}</div>
+                  </div>
+                  <button className="link" onClick={() => setAction(null)}>Cancelar</button>
+                </div>
+              )}
+
+              {editing && (
+                <DetailPanel
+                  event={editing}
+                  label={describe(editing, players, teamName)}
+                  capGrid={capGrid}
+                  opponentOf={opponentOf}
+                  goalieOf={goalieOf}
+                  onChange={update}
+                  onClose={() => setEditingId(null)}
+                />
+              )}
+            </>
           )}
 
-          {editing && <DetailPanel
-            event={editing}
-            players={players}
-            capGrid={capGrid}
-            opponentOf={opponentOf}
-            goalieOf={goalieOf}
-            onChange={update}
-            onClose={() => setEditingId(null)}
-          />}
+          <StatsBox events={live} players={players} home={home} away={away} />
         </section>
 
         <aside className="mesa-log">
-          <h3>Jugadas ({live.filter((e) => e.type !== 'inicio_cuarto').length})</h3>
+          <h3>Jugadas ({live.filter((e) => actionFor(e.type) || e.type === 'tiempo_muerto').length})</h3>
           <ul>
             {[...live].reverse().map((e) => {
               const missing = missingDetails(e)
-              const team = e.team_id === home.id ? 'home' : e.team_id === away.id ? 'away' : ''
+              const team = e.team_id === home.id ? 'home' : e.team_id === away.id ? 'away' : 'system'
+              const editable = Boolean(actionFor(e.type)) || e.type === 'tiempo_muerto'
               return (
                 <li key={e.id} className={`${team} ${editingId === e.id ? 'editing' : ''}`}>
-                  <button className="log-item" onClick={() => { setAction(null); setEditingId(e.id) }} disabled={!actionFor(e.type)}>
+                  <button className="log-item" onClick={() => { setAction(null); setTab('marcar'); setEditingId(e.id) }} disabled={!editable}>
                     <small>
-                      C{periodLabel(e.period)} · {new Date(e.recorded_at).toLocaleTimeString('es-PR', { hour: 'numeric', minute: '2-digit', second: '2-digit' })}
+                      C{e.period <= 4 ? e.period : 'TE'} ·{' '}
+                      {formatClock(e.clock_seconds) ??
+                        new Date(e.recorded_at).toLocaleTimeString('es-PR', { hour: 'numeric', minute: '2-digit', second: '2-digit' })}
                       {!e.synced && ' · ⏳'}
                     </small>
-                    <span>{describe(e, players)}</span>
+                    <span>{describe(e, players, teamName)}</span>
                     {missing.length > 0 && <em className="incomplete">Falta: {missing.join(', ')}</em>}
                   </button>
                   {confirmDelete === e.id ? (
@@ -301,29 +415,49 @@ export default function MesaGame() {
 // Panel para completar los detalles de una jugada (todo opcional).
 function DetailPanel(props: {
   event: LocalEvent
-  players: GamePlayer[]
+  label: string
   capGrid: (teamId: string, onPick: (gp: GamePlayer) => void, selected?: string | null, exclude?: string | null) => React.ReactNode
   opponentOf: (teamId: string) => string
   goalieOf: (teamId: string) => string | null
   onChange: (patch: Partial<LocalEvent>) => void
   onClose: () => void
 }) {
-  const { event: e, players, capGrid, opponentOf, goalieOf, onChange, onClose } = props
+  const { event: e, label, capGrid, opponentOf, goalieOf, onChange, onClose } = props
+  if (!e.team_id) return null
   const a = actionFor(e.type)
-  if (!a || !e.team_id) return null
   const opp = opponentOf(e.team_id)
   const blocked = e.type === 'tiro_fallado' && e.details.result === 'bloqueado'
-  const otherPrompt = blocked ? '¿Quién lo bloqueó?' : a.otherPrompt
+  const otherPrompt = blocked ? '¿Quién lo bloqueó?' : a?.otherPrompt
+  const minutes = e.clock_seconds == null ? '' : Math.floor(e.clock_seconds / 60)
+  const seconds = e.clock_seconds == null ? '' : e.clock_seconds % 60
+
+  const setClock = (m: string, s: string) => {
+    if (m === '' && s === '') return onChange({ clock_seconds: null })
+    const mm = Math.min(9, Math.max(0, Number(m) || 0))
+    const ss = Math.min(59, Math.max(0, Number(s) || 0))
+    onChange({ clock_seconds: mm * 60 + ss })
+  }
 
   return (
     <div className="panel detail">
       <div className="row between">
-        <h3>{describe(e, players)}</h3>
+        <h3>{label}</h3>
         <button onClick={onClose}>Listo</button>
       </div>
       <p className="muted">Todo es opcional. Puedes completarlo ahora o después tocando la jugada en la lista.</p>
 
-      {a.options && (
+      {TIMED.includes(e.type) && (
+        <div className="clock">
+          <span>Reloj del juego:</span>
+          <input type="number" inputMode="numeric" min={0} max={9} placeholder="min" value={minutes}
+            onChange={(ev) => setClock(ev.target.value, String(seconds))} />
+          <span>:</span>
+          <input type="number" inputMode="numeric" min={0} max={59} placeholder="seg" value={seconds}
+            onChange={(ev) => setClock(String(minutes), ev.target.value)} />
+        </div>
+      )}
+
+      {a?.options && e.player_id && (
         <div className="chips">
           <span>{a.options.label}:</span>
           {a.options.values.map((v) => (
@@ -332,10 +466,8 @@ function DetailPanel(props: {
               className={e.details[a.options!.key] === v.value ? 'on' : ''}
               onClick={() => {
                 const patch: Partial<LocalEvent> = { details: { [a.options!.key]: v.value } }
-                // Tiro atajado: el "otro lado" es el portero contrario
-                if (e.type === 'tiro_fallado') {
-                  patch.other_player_id = v.value === 'atajado' ? goalieOf(opp) : null
-                }
+                // Tiro atajado: se le acredita al portero activo contrario
+                if (e.type === 'tiro_fallado') patch.other_player_id = v.value === 'atajado' ? goalieOf(opp) : null
                 onChange(patch)
               }}
             >
@@ -345,7 +477,7 @@ function DetailPanel(props: {
         </div>
       )}
 
-      {a.assist && (
+      {a?.assist && e.player_id && (
         <>
           <h4>Asistencia (compañero)</h4>
           {capGrid(e.team_id, (gp) => onChange({ details: { assist_player_id: gp.player_id } }), e.details.assist_player_id as string, e.player_id)}
@@ -355,7 +487,7 @@ function DetailPanel(props: {
         </>
       )}
 
-      {otherPrompt && (e.type !== 'tiro_fallado' || blocked) && (
+      {otherPrompt && e.player_id && (e.type !== 'tiro_fallado' || blocked) && (
         <>
           <h4>{otherPrompt}</h4>
           {capGrid(opp, (gp) => onChange({ other_player_id: gp.player_id }), e.other_player_id)}

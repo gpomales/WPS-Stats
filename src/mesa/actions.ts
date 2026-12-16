@@ -74,7 +74,6 @@ export const ACTIONS: ActionDef[] = [
       values: [
         { value: 'pase', label: 'Pase malo' },
         { value: 'falta_ofensiva', label: 'Falta ofensiva' },
-        { value: 'posesion', label: 'Posesión (30 s)' },
         { value: 'otro', label: 'Otro' },
       ],
     },
@@ -111,16 +110,28 @@ export function missingDetails(e: LocalEvent): string[] {
   return missing
 }
 
+// Jugadas que pueden llevar minuto y segundo del reloj oficial
+export const TIMED: EventType[] = ['gol', 'expulsion', 'penal', 'tarjeta', 'tiempo_muerto']
+
+export const periodName = (p: number) => (p <= 4 ? `cuarto ${p}` : 'tiempo extra')
+
+// 332 -> "5:32"
+export const formatClock = (s: number | null) =>
+  s == null ? null : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
+
 // Texto corto de una jugada: "Gol #7 Ortiz (asist. #10) · Superioridad 6v5"
-export function describe(e: LocalEvent, players: GamePlayer[]): string {
+export function describe(e: LocalEvent, players: GamePlayer[], teamName: (id: string | null) => string = () => ''): string {
   const p = (id: unknown) => {
     const gp = players.find((x) => x.player_id === id)
     return gp ? `#${gp.cap_number} ${gp.player.last_name}` : '?'
   }
   const a = actionFor(e.type)
-  if (e.type === 'tiempo_muerto') return 'Tiempo muerto'
-  if (e.type === 'inicio_cuarto') return `Inicio del cuarto ${e.period}`
-  if (e.type === 'fin_cuarto') return `Fin del cuarto ${e.period}`
+  if (e.type === 'tiempo_muerto') return `Tiempo pedido ${teamName(e.team_id)}`
+  if (e.type === 'inicio_cuarto') return `Comienza el ${periodName(e.period)}`
+  if (e.type === 'fin_cuarto') return `Termina el ${periodName(e.period)}`
+  if (e.type === 'cambio' && e.details.portero) return `Portero activo ${teamName(e.team_id)}: ${p(e.player_id)}`
+  if (e.type === 'perdida' && !e.player_id) return `Pérdida por posesión (30 s) ${teamName(e.team_id)}`
+  if (e.type === 'sprint') return `Sprint ganado por ${p(e.player_id)}${e.other_player_id ? ` vs ${p(e.other_player_id)}` : ''}`
   const parts = [`${a?.label ?? e.type} ${p(e.player_id)}`]
   if (e.details.assist_player_id) parts.push(`(asist. ${p(e.details.assist_player_id)})`)
   if (e.other_player_id && e.type !== 'gol') {
