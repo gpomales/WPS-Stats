@@ -68,10 +68,18 @@ La app se publica como Worker de Cloudflare (gratis) usando `wrangler.jsonc`.
 5. **Juegos**: crea el juego escogiendo local y visitante. Los rosters de
    ambos se precargan solos.
 
+## App de mesa (`/mesa`)
+
+- Se instala como app desde el navegador (menú > "Instalar" o "Añadir a pantalla de inicio").
+- Antes de ir a la piscina, con internet: abrir `/mesa` y apretar **Guardar en este dispositivo** en los juegos del día.
+- Cada jugada se guarda primero en el dispositivo (`src/mesa/db.ts`) y el sincronizador (`src/mesa/sync.ts`) la envía cuando hay señal. Cada jugada tiene un id único generado en el dispositivo, así que reenviar nunca duplica.
+- No hay reloj de juego: se guarda el cuarto y la hora real del dispositivo.
+- Cada oficial necesita su propio usuario: créalo en Supabase (Authentication > Users) y añádelo a `staff` con `role = 'oficial'`.
+
 ## Fases
 
 1. ✅ Base de datos y administración
-2. App de mesa offline
+2. ✅ App de mesa offline (`/mesa`)
 3. Web pública en vivo
 4. Estadísticas de temporada, líderes y perfiles públicos
 5. Índice de impacto propio (el plus/minus está en pausa)

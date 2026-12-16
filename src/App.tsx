@@ -9,6 +9,16 @@ import Teams from './pages/admin/Teams'
 import TeamDetail from './pages/admin/TeamDetail'
 import Seasons from './pages/admin/Seasons'
 import Games from './pages/admin/Games'
+import MesaHome from './pages/mesa/MesaHome'
+import MesaGame from './pages/mesa/MesaGame'
+
+// Exige sesión iniciada (personal de la liga)
+function RequireSession({ children }: { children: React.ReactNode }) {
+  const { session, loading } = useSession()
+  if (loading) return <p className="container">Cargando…</p>
+  if (!session) return <Navigate to="/login" replace />
+  return <>{children}</>
+}
 
 function AdminLayout() {
   const { session, loading } = useSession()
@@ -24,6 +34,7 @@ function AdminLayout() {
           <NavLink to="/admin/equipos">Equipos</NavLink>
           <NavLink to="/admin/temporadas">Temporadas</NavLink>
           <NavLink to="/admin/juegos">Juegos</NavLink>
+          <NavLink to="/mesa">Mesa</NavLink>
           <NavLink to="/">Web pública</NavLink>
         </nav>
         <button className="link" onClick={() => supabase.auth.signOut()}>
@@ -55,6 +66,8 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Login />} />
+        <Route path="/mesa" element={<RequireSession><MesaHome /></RequireSession>} />
+        <Route path="/mesa/:id" element={<RequireSession><MesaGame /></RequireSession>} />
         <Route path="/admin" element={<AdminLayout />}>
           <Route index element={<Navigate to="jugadores" replace />} />
           <Route path="jugadores" element={<Players />} />
