@@ -1,0 +1,62 @@
+/* ---- Pantalla de mesa: botones grandes, pensada para tablet ---- */
+.mesa { min-height: 100vh; display: flex; flex-direction: column; background: #eef2f6; }
+.mesa-msg { padding: 24px; }
+.mesa-top { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding: 10px 16px; background: #0b2e4f; color: #fff; position: sticky; top: 0; z-index: 2; }
+.mesa-top .back { color: #fff; font-size: 1.6rem; text-decoration: none; }
+.scoreboard { display: flex; align-items: center; gap: 10px; font-size: 1.6rem; }
+.scoreboard b { font-size: 2rem; min-width: 1.4em; text-align: center; }
+.scoreboard .team { font-weight: 600; padding: 2px 10px; border-radius: 6px; }
+.scoreboard .home { background: #fff; color: #0b2e4f; }
+.scoreboard .away { background: #1565c0; color: #fff; }
+.periods { display: flex; align-items: center; gap: 6px; }
+.periods button { min-width: 44px; padding: 8px; background: #1d4a73; }
+.periods button.on { background: #ffb300; color: #000; font-weight: 700; }
+.badge { padding: 4px 10px; border-radius: 999px; font-size: 0.85rem; font-weight: 600; }
+.badge.ok { background: #c8e6c9; color: #1b5e20; }
+.badge.pending { background: #ffe0b2; color: #8a4b00; }
+.badge.off { background: #ffcdd2; color: #8e0000; }
+button.secondary, a.button.secondary { background: #607d8b; }
+a.button { display: inline-block; background: var(--azul); color: #fff; padding: 8px 14px; border-radius: 6px; text-decoration: none; }
+
+.mesa-body { display: grid; grid-template-columns: 1fr 340px; gap: 12px; padding: 12px; flex: 1; }
+@media (max-width: 900px) { .mesa-body { grid-template-columns: 1fr; } }
+.mesa-main { display: flex; flex-direction: column; gap: 12px; }
+.roles { display: flex; gap: 6px; flex-wrap: wrap; }
+.roles button { background: #cfd8dc; color: #263238; }
+.roles button.on { background: #263238; color: #fff; }
+.actions { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
+.action { font-size: 1.2rem; font-weight: 700; padding: 22px 8px; border-radius: 12px; color: #fff; }
+.action.on { outline: 5px solid #ffb300; }
+.action.undo { background: #fff; color: #263238; border: 2px solid #90a4ae; }
+.notice { background: #fff8e1; border: 1px solid #ffe082; padding: 8px 12px; border-radius: 8px; cursor: pointer; }
+.panel { background: #fff; border-radius: 12px; padding: 14px; border: 1px solid var(--borde); }
+.panel h3 { margin: 0 0 10px; }
+.panel h4 { margin: 12px 0 6px; }
+.panel.detail { border: 2px solid #ffb300; }
+.two-teams { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 600px) { .two-teams { grid-template-columns: 1fr; } }
+.caps { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 8px; }
+.cap { display: flex; flex-direction: column; align-items: center; padding: 10px 4px; border-radius: 50% 50% 14px 14px; min-height: 72px; }
+.cap b { font-size: 1.6rem; line-height: 1; }
+.cap small { font-size: 0.7rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.caps-home .cap { background: #fff; color: #0b2e4f; border: 2px solid #0b2e4f; }
+.caps-away .cap { background: #1565c0; color: #fff; }
+.cap.selected { outline: 4px solid #ffb300; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.chips button { background: #eceff1; color: #263238; padding: 12px 14px; font-weight: 600; }
+.chips button.on { background: #ffb300; color: #000; }
+button.big { font-size: 1.2rem; padding: 18px 24px; }
+
+.mesa-log { background: #fff; border-radius: 12px; padding: 12px; border: 1px solid var(--borde); max-height: calc(100vh - 100px); overflow-y: auto; position: sticky; top: 80px; }
+.mesa-log h3 { margin: 0 0 8px; }
+.mesa-log ul { list-style: none; padding: 0; margin: 0; }
+.mesa-log li { display: flex; align-items: flex-start; gap: 6px; border-left: 5px solid #cfd8dc; margin-bottom: 6px; padding-left: 6px; }
+.mesa-log li.home { border-left-color: #0b2e4f; }
+.mesa-log li.away { border-left-color: #1565c0; }
+.mesa-log li.editing { background: #fff8e1; }
+.log-item { flex: 1; text-align: left; background: none; color: inherit; padding: 4px 0; display: flex; flex-direction: column; gap: 2px; }
+.log-item small { color: #66717d; }
+.incomplete { color: #b26a00; font-size: 0.8rem; }
+.del { background: none; color: #90a4ae; padding: 4px 8px; }
+.confirm { display: flex; gap: 6px; align-items: center; font-size: 0.85rem; }
+.confirm button { padding: 4px 8px; }
