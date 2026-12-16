@@ -115,3 +115,8 @@ table.stats tr.out { background: #ffebee; color: #b71c1c; }
 .shootout { border: 2px solid #6a1b9a; }
 .shootout .row { gap: 8px; flex-wrap: wrap; margin-top: 10px; }
 .shootout .row button { min-width: 90px; }
+.cap-edit { display: inline-flex; align-items: center; gap: 6px; }
+.cap-edit input { width: 64px; font-size: 1.1rem; }
+.roster li > .link, .roster li > .cap-edit { margin-left: auto; }
+.roster li > .link + button, .roster li > .link + .tag, .roster li > .cap-edit + button, .roster li > .cap-edit + .tag { margin-left: 0; }
+.roster li > .link { white-space: nowrap; }

@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router'
 import { supabase } from '../lib/supabase'
 import { STATUS_LABELS, type Game, type Team } from '../lib/types'
 import type { GamePlayer, LocalEvent } from '../mesa/db'
-import { SHOOTOUT, describe, formatClock, goalsOf, periodName, periodShort, shootoutGoalsOf, thePeriod } from '../mesa/actions'
+import { SHOOTOUT, applyCapChanges, describe, formatClock, goalsOf, periodName, periodShort, shootoutGoalsOf, thePeriod } from '../mesa/actions'
 import StatsBox from './mesa/StatsBox'
 import '../mesa/mesa.css'
 
@@ -13,7 +13,7 @@ export default function GamePage() {
   const { id } = useParams()
   const [game, setGame] = useState<Game | null>(null)
   const [teams, setTeams] = useState<Team[]>([])
-  const [players, setPlayers] = useState<GamePlayer[]>([])
+  const [roster, setRoster] = useState<GamePlayer[]>([])
   const [events, setEvents] = useState<LocalEvent[]>([])
 
   const loadEvents = useCallback(async () => {
@@ -43,7 +43,7 @@ export default function GamePage() {
         .from('game_players')
         .select('team_id, player_id, cap_number, is_starter, player:players(*)')
         .eq('game_id', id!)
-      setPlayers(((gp ?? []) as unknown as GamePlayer[]).sort((a, b) => a.cap_number - b.cap_number))
+      setRoster(((gp ?? []) as unknown as GamePlayer[]).sort((a, b) => a.cap_number - b.cap_number))
       await loadEvents()
     })()
 
@@ -58,6 +58,7 @@ export default function GamePage() {
     }
   }, [id, loadEvents, loadGame])
 
+  const players = applyCapChanges(roster, events)
   const home = teams.find((t) => t.id === game?.home_team_id)
   const away = teams.find((t) => t.id === game?.away_team_id)
   if (!game || !home || !away) return <main className="container"><p>Cargando…</p></main>
@@ -81,7 +82,7 @@ export default function GamePage() {
           : `Terminó ${thePeriod(period)}`
 
   // Jugada por jugada: lo más reciente arriba, sin los cambios internos de la mesa
-  const plays = events.filter((e) => e.type !== 'cambio').reverse()
+  const plays = events.filter((e) => e.type !== 'cambio' || typeof e.details.gorro === 'number').reverse()
 
   return (
     <main className="container game-page">
