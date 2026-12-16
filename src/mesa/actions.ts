@@ -122,6 +122,18 @@ export const periodName = (p: number) => (p < SHOOTOUT ? `cuarto ${p}` : 'ronda 
 export const thePeriod = (p: number) => (p < SHOOTOUT ? `el cuarto ${p}` : 'la ronda de penales')
 export const periodShort = (p: number) => (p < SHOOTOUT ? `C${p}` : 'Pen')
 
+// Cambios de gorro durante el juego (ej. el #4 pasa a ser #1 porque va de portero).
+// Se guardan como jugadas "cambio" con details.gorro; aquí se aplican al roster.
+export function applyCapChanges(players: GamePlayer[], events: LocalEvent[]): GamePlayer[] {
+  const caps = new Map<string, number>()
+  for (const e of events) {
+    if (e.type === 'cambio' && e.player_id && typeof e.details.gorro === 'number') caps.set(e.player_id, e.details.gorro)
+  }
+  return players
+    .map((p) => (caps.has(p.player_id) ? { ...p, cap_number: caps.get(p.player_id)! } : p))
+    .sort((a, b) => a.cap_number - b.cap_number)
+}
+
 // Marcador del juego (sin la tanda) y de la ronda de penales
 export const goalsOf = (events: LocalEvent[], teamId: string) =>
   events.filter((e) => e.type === 'gol' && e.team_id === teamId && !isShootout(e)).length
@@ -142,6 +154,10 @@ export function describe(e: LocalEvent, players: GamePlayer[], teamName: (id: st
   if (e.type === 'tiempo_muerto') return `Tiempo pedido ${teamName(e.team_id)}`
   if (e.type === 'inicio_cuarto') return `Comienza ${thePeriod(e.period)}`
   if (e.type === 'fin_cuarto') return `Termina ${thePeriod(e.period)}`
+  if (e.type === 'cambio' && typeof e.details.gorro === 'number') {
+    const gp = players.find((x) => x.player_id === e.player_id)
+    return `Cambio de gorro ${teamName(e.team_id)}: ${gp ? `${gp.player.first_name} ${gp.player.last_name}` : '?'} #${String(e.details.antes ?? '?')} → #${e.details.gorro}`
+  }
   if (e.type === 'cambio' && e.details.portero) return `Portero activo ${teamName(e.team_id)}: ${p(e.player_id)}`
   if (e.type === 'perdida' && !e.player_id) return `Pérdida por posesión (30 s) ${teamName(e.team_id)}`
   if (isShootout(e) && (e.type === 'gol' || e.type === 'tiro_fallado')) {

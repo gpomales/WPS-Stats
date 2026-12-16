@@ -5,7 +5,7 @@ import { loadGame, watchGameEvents } from '../../mesa/gameData'
 import { flush, queueGameStatus } from '../../mesa/sync'
 import { useSyncStatus } from '../../mesa/useSyncStatus'
 import {
-  ACTIONS, ROLES, SHOOTOUT, TIMED, actionFor, describe, formatClock, goalsOf, missingDetails, periodName, periodShort,
+  ACTIONS, ROLES, SHOOTOUT, applyCapChanges, TIMED, actionFor, describe, formatClock, goalsOf, missingDetails, periodName, periodShort,
   shootoutGoalsOf, thePeriod,
   type ActionDef, type Role,
 } from '../../mesa/actions'
@@ -28,6 +28,7 @@ export default function MesaGame() {
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
   const [shooter, setShooter] = useState<GamePlayer | null>(null)
+  const [capEdit, setCapEdit] = useState<{ playerId: string; value: string } | null>(null)
 
   const refresh = useCallback(async () => {
     if (gameId) setEvents(await gameEvents(gameId))
@@ -72,7 +73,9 @@ export default function MesaGame() {
       </p>
     )
 
-  const { home, away, players } = data
+  const { home, away } = data
+  // Roster con los gorros actuales (aplicando los cambios de gorro del juego)
+  const players = applyCapChanges(data.players, live)
   const teamName = (id: string | null) => (id === home.id ? home.short_name : id === away.id ? away.short_name : '')
   const teamPlayers = (teamId: string) => players.filter((p) => p.team_id === teamId)
   const opponentOf = (teamId: string) => (teamId === home.id ? away.id : home.id)
@@ -170,6 +173,27 @@ export default function MesaGame() {
       await remove(last)
       setNotice(`Deshecho: ${describe(last, players, teamName)}`)
     }
+  }
+
+  // Cambio de gorro. Si el número ya lo tiene un compañero, se intercambian.
+  async function changeCap(gp: GamePlayer, value: string) {
+    const n = Number(value)
+    if (!Number.isInteger(n) || n < 1 || n > 99) {
+      setNotice('Escribe un número de gorro válido (1 a 99).')
+      return
+    }
+    if (n !== gp.cap_number) {
+      const other = players.find((p) => p.team_id === gp.team_id && p.cap_number === n && p.player_id !== gp.player_id)
+      await store(newEvent('cambio', { team_id: gp.team_id, player_id: gp.player_id, details: { gorro: n, antes: gp.cap_number } }))
+      if (other) {
+        await store(newEvent('cambio', { team_id: other.team_id, player_id: other.player_id, details: { gorro: gp.cap_number, antes: n } }))
+      }
+      setNotice(
+        `${gp.player.last_name} ahora es el #${n}` +
+          (other ? ` y ${other.player.last_name} pasa al #${gp.cap_number}.` : '.'),
+      )
+    }
+    setCapEdit(null)
   }
 
   async function setGoalie(gp: GamePlayer) {
@@ -330,6 +354,21 @@ export default function MesaGame() {
                         <li key={gp.player_id} className={active ? 'active' : ''}>
                           <b>#{gp.cap_number}</b> {gp.player.first_name} {gp.player.last_name}
                           <small className="muted"> {POSITIONS.find((x) => x.value === gp.player.position)?.label ?? ''}</small>
+                          {capEdit?.playerId === gp.player_id ? (
+                            <span className="cap-edit">
+                              Nuevo #
+                              <input
+                                type="number" inputMode="numeric" min={1} max={99} autoFocus
+                                value={capEdit.value}
+                                onChange={(ev) => setCapEdit({ playerId: gp.player_id, value: ev.target.value })}
+                                onKeyDown={(ev) => ev.key === 'Enter' && void changeCap(gp, capEdit.value)}
+                              />
+                              <button onClick={() => changeCap(gp, capEdit.value)}>Guardar</button>
+                              <button className="link" onClick={() => setCapEdit(null)}>Cancelar</button>
+                            </span>
+                          ) : (
+                            <button className="link" onClick={() => setCapEdit({ playerId: gp.player_id, value: '' })}>Cambiar gorro</button>
+                          )}
                           {active ? (
                             <span className="tag">Portero activo</span>
                           ) : (
