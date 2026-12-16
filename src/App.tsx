@@ -2,7 +2,12 @@ import { BrowserRouter, Navigate, NavLink, Outlet, Route, Routes } from 'react-r
 import { isConfigured, supabase } from './lib/supabase'
 import { useSession } from './lib/useSession'
 import Login from './pages/Login'
-import Home from './pages/Home'
+import PublicLayout from './public/Layout'
+import PublicHome from './pages/public/PublicHome'
+import PlayerPage from './pages/public/PlayerPage'
+import TeamPage from './pages/public/TeamPage'
+import Leaders from './pages/public/Leaders'
+import { PlayersList, TeamsList } from './pages/public/Lists'
 import Players from './pages/admin/Players'
 import PlayerEdit from './pages/admin/PlayerEdit'
 import Teams from './pages/admin/Teams'
@@ -65,9 +70,16 @@ export default function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<Home />} />
+        <Route element={<PublicLayout />}>
+          <Route path="/" element={<PublicHome />} />
+          <Route path="/juego/:id" element={<GamePage />} />
+          <Route path="/equipos" element={<TeamsList />} />
+          <Route path="/equipo/:id" element={<TeamPage />} />
+          <Route path="/jugadores" element={<PlayersList />} />
+          <Route path="/jugador/:id" element={<PlayerPage />} />
+          <Route path="/lideres" element={<Leaders />} />
+        </Route>
         <Route path="/login" element={<Login />} />
-        <Route path="/juego/:id" element={<GamePage />} />
         <Route path="/mesa" element={<RequireSession><MesaHome /></RequireSession>} />
         <Route path="/mesa/:id" element={<RequireSession><MesaGame /></RequireSession>} />
         <Route path="/admin" element={<AdminLayout />}>

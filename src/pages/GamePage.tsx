@@ -61,7 +61,7 @@ export default function GamePage() {
   const players = applyCapChanges(roster, events)
   const home = teams.find((t) => t.id === game?.home_team_id)
   const away = teams.find((t) => t.id === game?.away_team_id)
-  if (!game || !home || !away) return <main className="container"><p>Cargando…</p></main>
+  if (!game || !home || !away) return <p>Cargando…</p>
 
   const teamName = (tid: string | null) => (tid === home.id ? home.short_name : tid === away.id ? away.short_name : '')
   const score = (tid: string) => goalsOf(events, tid)
@@ -85,7 +85,7 @@ export default function GamePage() {
   const plays = events.filter((e) => e.type !== 'cambio' || typeof e.details.gorro === 'number').reverse()
 
   return (
-    <main className="container game-page">
+    <div className="game-page">
       <p><Link to="/">← Resultados</Link></p>
 
       <section className="game-score">
@@ -117,6 +117,6 @@ export default function GamePage() {
         </section>
         <StatsBox events={events} players={players} home={home} away={away} />
       </div>
-    </main>
+    </div>
   )
 }

@@ -1,0 +1,122 @@
+/* =====================================================================
+   Web pública · identidad de la liga
+   Cambia estas variables para cambiar colores y fuentes en toda la web.
+   ===================================================================== */
+.pub {
+  --wps-fondo: #f3f6f9;
+  --wps-oscuro: #0b1e33;      /* encabezado y tarjetas destacadas */
+  --wps-oscuro-2: #13304f;
+  --wps-acento: #0077b6;      /* botones */
+  --wps-acento-texto: #005f8f; /* enlaces y números destacados */
+  --wps-claro: #8fd3f2;
+  --wps-vivo: #ff8a80;
+  --wps-texto: #13202e;
+  --wps-gris: #4a5a6a;
+  --wps-borde: #dce4eb;
+  --wps-linea: #e3e9ef;
+  --wps-titulos: 'Space Grotesk', Inter, system-ui, sans-serif;
+  --wps-cuerpo: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  min-height: 100vh;
+  background: var(--wps-fondo);
+  color: var(--wps-texto);
+  font-family: var(--wps-cuerpo);
+}
+.pub a { color: var(--wps-acento-texto); }
+.pub h1, .pub h2, .pub h3 { font-family: var(--wps-titulos); margin: 0; }
+.pub h2 { font-size: 1.4rem; }
+
+.pub-header { background: var(--wps-oscuro); color: #fff; }
+.pub-header .in { max-width: 1200px; margin: 0 auto; padding: 12px 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 28px; }
+.pub-brand { display: flex; align-items: center; gap: 10px; color: #fff !important; text-decoration: none; font-family: var(--wps-titulos); font-weight: 700; font-size: 1.1rem; }
+.pub-brand .mark { width: 40px; height: 40px; border-radius: 10px; background: var(--wps-acento); display: flex; align-items: center; justify-content: center; }
+.pub-brand img { height: 40px; }
+.pub-nav { display: flex; flex-wrap: wrap; gap: 4px 22px; margin-left: auto; }
+.pub-nav a { color: #fff; text-decoration: none; font-weight: 500; padding: 8px 2px; border-bottom: 2px solid transparent; }
+.pub-nav a.active { border-bottom-color: var(--wps-claro); }
+.pub-nav a:hover { color: var(--wps-claro); }
+
+.pub-main { max-width: 1200px; margin: 0 auto; padding: 24px 20px 48px; display: flex; flex-direction: column; gap: 28px; }
+.pub-row { display: flex; flex-wrap: wrap; gap: 28px; }
+.pub-row > .wide { flex: 999 1 560px; min-width: 0; }
+.pub-row > .side { flex: 1 1 380px; min-width: 0; }
+.pub-sec { display: flex; flex-direction: column; gap: 12px; }
+.pub-sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.pub-muted { color: var(--wps-gris); font-size: 0.9rem; }
+.pub-card { background: #fff; border: 1px solid var(--wps-borde); border-radius: 14px; padding: 18px; }
+.pub-btn { display: inline-block; background: var(--wps-acento); color: #fff !important; text-decoration: none; font-weight: 600; padding: 11px 20px; border-radius: 10px; }
+
+/* Héroe oscuro (juego en vivo, jugador) */
+.pub-hero { background: var(--wps-oscuro); color: #fff; border-radius: 18px; padding: 24px 28px; display: flex; flex-direction: column; gap: 14px; }
+.pub-hero .meta { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; color: #b8c7d6; font-size: 0.9rem; }
+.pub-hero .live { color: var(--wps-vivo); font-weight: 700; }
+.pub-score { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; text-align: center; gap: 12px; }
+.pub-score .nums { font-family: var(--wps-titulos); font-size: clamp(2.8rem, 8vw, 4.5rem); font-weight: 700; line-height: 1; }
+.pub-score .nums span { color: #6f87a0; }
+.pub-team-badge { display: flex; flex-direction: column; align-items: center; gap: 8px; font-weight: 600; color: inherit !important; text-decoration: none; }
+.pub-logo { width: 64px; height: 64px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: var(--wps-titulos); font-weight: 700; color: #fff; background: #1d4e89; overflow: hidden; flex: none; }
+.pub-logo img { width: 100%; height: 100%; object-fit: contain; background: #fff; }
+.pub-logo.sm { width: 32px; height: 32px; font-size: 0.7rem; }
+.pub-logo.lg { width: 112px; height: 112px; font-size: 1.6rem; }
+.pub-hero .extra { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 24px; color: #d5e1ec; font-size: 0.9rem; }
+.pub-hero .extra b { color: #fff; }
+.pub-hero .pub-btn { align-self: center; }
+
+/* Lista de juegos */
+.pub-games { padding: 4px 18px; }
+.pub-game { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; padding: 13px 0; border-bottom: 1px solid var(--wps-linea); }
+.pub-game:last-child { border-bottom: 0; }
+.pub-game .when { width: 185px; color: var(--wps-gris); font-size: 0.85rem; }
+.pub-game .match { flex: 1; min-width: 220px; }
+.pub-game .live { color: #c62828; font-weight: 700; font-size: 0.85rem; }
+
+/* Tablas */
+.pub-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--wps-borde); background: #fff; }
+.pub-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.9rem; margin: 0; background: #fff; }
+.pub-table th, .pub-table td { padding: 9px 12px; border-bottom: 1px solid var(--wps-linea); text-align: right; white-space: nowrap; }
+.pub-table thead th { font-size: 0.75rem; color: var(--wps-gris); font-weight: 600; background: #f7f9fb; }
+.pub-table tbody tr:last-child > * { border-bottom: 0; }
+.pub-table .l { text-align: left; }
+.pub-table tbody th { font-weight: 500; }
+.pub-table .b { font-weight: 700; }
+
+/* Tarjetas de números */
+.pub-stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; }
+.pub-stat { display: flex; flex-direction: column; gap: 4px; color: var(--wps-texto) !important; text-decoration: none; }
+.pub-stat .k { font-size: 0.75rem; color: var(--wps-gris); font-weight: 600; text-transform: uppercase; letter-spacing: 0.02em; }
+.pub-stat .v { font-family: var(--wps-titulos); font-size: 2.3rem; font-weight: 700; color: var(--wps-acento-texto); line-height: 1.1; }
+.pub-stat .who { font-weight: 600; }
+.pub-stat.featured { border: 2px solid var(--wps-acento); }
+
+/* Perfil de jugador */
+.pub-player { flex-direction: row; flex-wrap: wrap; gap: 28px; align-items: center; }
+.pub-photo { width: 200px; aspect-ratio: 4 / 5; border-radius: 14px; background: #1d4e89; object-fit: cover; display: flex; align-items: center; justify-content: center; font-family: var(--wps-titulos); font-size: 3rem; font-weight: 700; color: #b8c7d6; }
+.pub-player .info { flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.pub-player .team { font-family: var(--wps-titulos); color: var(--wps-claro) !important; font-weight: 700; font-size: 1.15rem; text-decoration: none; }
+.pub-player h1 { font-size: clamp(2.2rem, 5vw, 3.2rem); line-height: 1.05; }
+.pub-player .facts { display: flex; flex-wrap: wrap; gap: 6px 26px; color: #d5e1ec; font-size: 0.95rem; }
+.pub-player .facts b { color: #fff; }
+.pub-big { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; margin-top: 6px; }
+.pub-big div { background: var(--wps-oscuro-2); border-radius: 12px; padding: 12px 14px; }
+.pub-big b { display: block; font-family: var(--wps-titulos); font-size: 2rem; }
+.pub-big span { font-size: 0.8rem; color: #b8c7d6; }
+
+/* Equipo */
+.pub-team-hero { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 24px; }
+.pub-team-hero .name { flex: 1 1 300px; display: flex; flex-direction: column; gap: 6px; }
+.pub-team-hero h1 { font-size: clamp(2rem, 5vw, 2.9rem); }
+.pub-team-hero .rec { display: flex; gap: 28px; text-align: center; }
+.pub-team-hero .rec b { display: block; font-family: var(--wps-titulos); font-size: 2.2rem; }
+.pub-team-hero .rec span { font-size: 0.8rem; color: #d5e1ec; }
+
+/* Listas de equipos y jugadores */
+.pub-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; list-style: none; padding: 0; margin: 0; }
+.pub-list a { display: flex; align-items: center; gap: 12px; color: var(--wps-texto) !important; text-decoration: none; }
+.pub-list a:hover { border-color: var(--wps-acento); }
+.pub-search { width: 100%; max-width: 360px; padding: 10px 12px; border: 1px solid var(--wps-borde); border-radius: 10px; font: inherit; }
+
+.pub-leaders { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
+
+/* La página del juego en vivo dentro de la web pública */
+.pub .game-page { max-width: none; padding: 0; }
+.pub-table tbody th.l { white-space: normal; min-width: 140px; }
