@@ -5,7 +5,8 @@ import { loadGame, watchGameEvents } from '../../mesa/gameData'
 import { flush, queueGameStatus } from '../../mesa/sync'
 import { useSyncStatus } from '../../mesa/useSyncStatus'
 import {
-  ACTIONS, ROLES, TIMED, actionFor, describe, formatClock, missingDetails, periodName,
+  ACTIONS, ROLES, SHOOTOUT, TIMED, actionFor, describe, formatClock, goalsOf, missingDetails, periodName, periodShort,
+  shootoutGoalsOf, thePeriod,
   type ActionDef, type Role,
 } from '../../mesa/actions'
 import { POSITIONS } from '../../lib/types'
@@ -26,6 +27,7 @@ export default function MesaGame() {
   const [editingId, setEditingId] = useState<string | null>(null)
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
+  const [shooter, setShooter] = useState<GamePlayer | null>(null)
 
   const refresh = useCallback(async () => {
     if (gameId) setEvents(await gameEvents(gameId))
@@ -74,7 +76,10 @@ export default function MesaGame() {
   const teamName = (id: string | null) => (id === home.id ? home.short_name : id === away.id ? away.short_name : '')
   const teamPlayers = (teamId: string) => players.filter((p) => p.team_id === teamId)
   const opponentOf = (teamId: string) => (teamId === home.id ? away.id : home.id)
-  const score = (teamId: string) => live.filter((e) => e.type === 'gol' && e.team_id === teamId).length
+  const score = (teamId: string) => goalsOf(live, teamId)
+  const penScore = (teamId: string) => shootoutGoalsOf(live, teamId)
+  const shootout = period >= SHOOTOUT
+  const tied = score(home.id) === score(away.id)
   const goaliesReady = Boolean(goalieOf(home.id) && goalieOf(away.id))
 
   // ---- Guardar jugadas -------------------------------------------------
@@ -106,7 +111,7 @@ export default function MesaGame() {
   function chooseAction(a: Pending) {
     setEditingId(null)
     if (!inPlay && a !== 'tiempo_muerto') {
-      setNotice(started ? `Comienza el ${periodName(period + 1)} para marcar jugadas.` : 'Primero aprieta "Comenzar juego".')
+      setNotice(started ? (period >= 4 ? 'Terminó el tiempo regular.' : `Comienza el ${periodName(period + 1)} para marcar jugadas.`) : 'Primero aprieta "Comenzar juego".')
       return
     }
     if (a === 'tiempo_muerto' && !started) {
@@ -191,6 +196,11 @@ export default function MesaGame() {
     await store(newEvent('inicio_cuarto', { period: p }))
     setTab('marcar')
     setEditingId(null)
+    if (p === SHOOTOUT) {
+      setAction(null)
+      setNotice('Ronda de penales: toca el gorro del que tira y luego el resultado.')
+      return
+    }
     setNotice(`Comenzó el ${periodName(p)}. ¿Quién ganó el sprint?`)
     setAction(actionFor('sprint')!) // cada cuarto empieza con sprint
   }
@@ -199,7 +209,30 @@ export default function MesaGame() {
     await store(newEvent('fin_cuarto', { period }))
     setAction(null)
     setEditingId(null)
-    setNotice(`Terminó el ${periodName(period)}.`)
+    setNotice(`Terminó ${thePeriod(period)}.`)
+  }
+
+  // ---- Ronda de penales ---------------------------------------------------
+  async function shootoutShot(result: 'gol' | 'atajado' | 'afuera' | 'poste') {
+    if (!shooter) return
+    const goalie = goalieOf(opponentOf(shooter.team_id))
+    const e = result === 'gol'
+      ? newEvent('gol', { team_id: shooter.team_id, player_id: shooter.player_id, other_player_id: goalie })
+      : newEvent('tiro_fallado', {
+          team_id: shooter.team_id, player_id: shooter.player_id,
+          other_player_id: result === 'atajado' ? goalie : null, details: { result },
+        })
+    await store(e)
+    setShooter(null)
+  }
+
+  async function endShootout() {
+    if (penScore(home.id) === penScore(away.id)) {
+      setNotice('La ronda de penales está empatada. Sigan tirando hasta que haya ganador.')
+      return
+    }
+    await store(newEvent('fin_cuarto', { period: SHOOTOUT }))
+    finishGame()
   }
 
   function finishGame() {
@@ -226,6 +259,11 @@ export default function MesaGame() {
     <span className="state">Final</span>
   ) : !started ? (
     <button className="go" onClick={() => startPeriod(1)}>Comenzar juego</button>
+  ) : inPlay && shootout ? (
+    <>
+      <span className="state">Ronda de penales</span>
+      <button className="stop" onClick={endShootout}>Terminar penales y finalizar</button>
+    </>
   ) : inPlay ? (
     <>
       <span className="state">En juego · {periodName(period)}</span>
@@ -233,10 +271,11 @@ export default function MesaGame() {
     </>
   ) : (
     <>
-      <span className="state">Terminó el {periodName(period)}</span>
+      <span className="state">Terminó {thePeriod(period)}</span>
       {period < 4 && <button className="go" onClick={() => startPeriod(period + 1)}>Comenzar {periodName(period + 1)}</button>}
-      {period >= 4 && <button className="go" onClick={() => startPeriod(period + 1)}>Comenzar tiempo extra</button>}
-      {period >= 4 && <button className="stop" onClick={finishGame}>Finalizar juego</button>}
+      {period === 4 && tied && <button className="go" onClick={() => startPeriod(SHOOTOUT)}>Empate: comenzar ronda de penales</button>}
+      {period === 4 && !tied && <button className="stop" onClick={finishGame}>Finalizar juego</button>}
+      {shootout && <button className="stop" onClick={endShootout}>Finalizar juego</button>}
     </>
   )
 
@@ -261,6 +300,7 @@ export default function MesaGame() {
           <span>–</span>
           <b>{score(away.id)}</b>
           <span className="team away">{away.short_name}</span>
+          {shootout && <small className="pen">Penales {penScore(home.id)}–{penScore(away.id)}</small>}
         </div>
         <div className="periods">{periodControls}</div>
         {syncBadge}
@@ -304,7 +344,25 @@ export default function MesaGame() {
             </div>
           )}
 
-          {tab === 'marcar' && (
+          {tab === 'marcar' && shootout && !finished && (
+            <div className="panel shootout">
+              <h3>Ronda de penales · {home.short_name} {penScore(home.id)} – {penScore(away.id)} {away.short_name}</h3>
+              <p className="muted">1. Toca el gorro del que tira. 2. Toca el resultado. Estos goles no suman a las estadísticas del juego.</p>
+              <div className="two-teams">
+                <div><h4>{home.name} (blanco)</h4>{capGrid(home.id, setShooter, shooter?.player_id)}</div>
+                <div><h4>{away.name} (oscuro)</h4>{capGrid(away.id, setShooter, shooter?.player_id)}</div>
+              </div>
+              <div className="row">
+                <button className="go" disabled={!shooter} onClick={() => shootoutShot('gol')}>Gol</button>
+                <button className="stop" disabled={!shooter} onClick={() => shootoutShot('atajado')}>Atajado</button>
+                <button className="secondary" disabled={!shooter} onClick={() => shootoutShot('afuera')}>Afuera</button>
+                <button className="secondary" disabled={!shooter} onClick={() => shootoutShot('poste')}>Poste</button>
+                <button className="action undo" onClick={undoLast}>↶ Deshacer</button>
+              </div>
+            </div>
+          )}
+
+          {tab === 'marcar' && !shootout && (
             <>
               <div className="roles">
                 {ROLES.map((r) => (
@@ -381,12 +439,12 @@ export default function MesaGame() {
             {[...live].reverse().map((e) => {
               const missing = missingDetails(e)
               const team = e.team_id === home.id ? 'home' : e.team_id === away.id ? 'away' : 'system'
-              const editable = Boolean(actionFor(e.type)) || e.type === 'tiempo_muerto'
+              const editable = (Boolean(actionFor(e.type)) || e.type === 'tiempo_muerto') && e.period < SHOOTOUT
               return (
                 <li key={e.id} className={`${team} ${editingId === e.id ? 'editing' : ''}`}>
                   <button className="log-item" onClick={() => { setAction(null); setTab('marcar'); setEditingId(e.id) }} disabled={!editable}>
                     <small>
-                      C{e.period <= 4 ? e.period : 'TE'} ·{' '}
+                      {periodShort(e.period)} ·{' '}
                       {formatClock(e.clock_seconds) ??
                         new Date(e.recorded_at).toLocaleTimeString('es-PR', { hour: 'numeric', minute: '2-digit', second: '2-digit' })}
                       {!e.synced && ' · ⏳'}

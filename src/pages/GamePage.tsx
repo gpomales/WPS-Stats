@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router'
 import { supabase } from '../lib/supabase'
 import { STATUS_LABELS, type Game, type Team } from '../lib/types'
 import type { GamePlayer, LocalEvent } from '../mesa/db'
-import { describe, formatClock, periodName } from '../mesa/actions'
+import { SHOOTOUT, describe, formatClock, goalsOf, periodName, periodShort, shootoutGoalsOf, thePeriod } from '../mesa/actions'
 import StatsBox from './mesa/StatsBox'
 import '../mesa/mesa.css'
 
@@ -63,19 +63,22 @@ export default function GamePage() {
   if (!game || !home || !away) return <main className="container"><p>Cargando…</p></main>
 
   const teamName = (tid: string | null) => (tid === home.id ? home.short_name : tid === away.id ? away.short_name : '')
-  const score = (tid: string) => events.filter((e) => e.type === 'gol' && e.team_id === tid).length
+  const score = (tid: string) => goalsOf(events, tid)
+  const pen = (tid: string) => shootoutGoalsOf(events, tid)
 
   const starts = events.filter((e) => e.type === 'inicio_cuarto')
   const period = starts.length ? Math.max(...starts.map((e) => e.period)) : 0
   const inPlay = period > 0 && !events.some((e) => e.type === 'fin_cuarto' && e.period === period)
+  const shootout = period >= SHOOTOUT
+  const penWinner = shootout && pen(home.id) !== pen(away.id) ? (pen(home.id) > pen(away.id) ? home : away) : null
   const state =
     game.status === 'final' || game.status === 'validado'
-      ? 'Final'
+      ? penWinner ? `Final · ganó ${penWinner.name} en penales` : 'Final'
       : period === 0
         ? STATUS_LABELS[game.status]
         : inPlay
-          ? `En vivo · ${periodName(period)}`
-          : `Terminó el ${periodName(period)}`
+          ? `En vivo · ${shootout ? 'Ronda de penales' : periodName(period)}`
+          : `Terminó ${thePeriod(period)}`
 
   // Jugada por jugada: lo más reciente arriba, sin los cambios internos de la mesa
   const plays = events.filter((e) => e.type !== 'cambio').reverse()
@@ -88,6 +91,7 @@ export default function GamePage() {
         <div className="side"><span className="team home">{home.short_name}</span><small>{home.name}</small></div>
         <div className="nums"><b>{score(home.id)}</b><span>–</span><b>{score(away.id)}</b></div>
         <div className="side"><span className="team away">{away.short_name}</span><small>{away.name}</small></div>
+        {shootout && <p className="game-pen">Penales {pen(home.id)} – {pen(away.id)}</p>}
         <p className={`game-state ${inPlay ? 'live' : ''}`}>{inPlay && '● '}{state}</p>
       </section>
 
@@ -101,7 +105,7 @@ export default function GamePage() {
               return (
                 <li key={e.id} className={`${side} ${e.type === 'gol' ? 'goal' : ''}`}>
                   <small>
-                    {e.period <= 4 ? `C${e.period}` : 'TE'}
+                    {periodShort(e.period)}
                     {formatClock(e.clock_seconds) ? ` · ${formatClock(e.clock_seconds)}` : ''}
                   </small>
                   <span>{describe(e, players, teamName)}</span>

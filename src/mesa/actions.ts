@@ -102,7 +102,7 @@ export const actionFor = (type: EventType) => ACTIONS.find((a) => a.type === typ
 // ¿Le falta algún detalle a la jugada? (para marcarla "incompleta")
 export function missingDetails(e: LocalEvent): string[] {
   const a = actionFor(e.type)
-  if (!a) return []
+  if (!a || isShootout(e)) return []
   const missing: string[] = []
   if (a.options && !e.details[a.options.key]) missing.push(a.options.label.toLowerCase())
   if (e.type === 'tiro_fallado' && e.details.result === 'bloqueado' && !e.other_player_id) missing.push('bloqueador')
@@ -113,7 +113,19 @@ export function missingDetails(e: LocalEvent): string[] {
 // Jugadas que pueden llevar minuto y segundo del reloj oficial
 export const TIMED: EventType[] = ['gol', 'expulsion', 'penal', 'tarjeta', 'tiempo_muerto']
 
-export const periodName = (p: number) => (p <= 4 ? `cuarto ${p}` : 'tiempo extra')
+// En la Liga WPS no hay tiempo extra: si hay empate tras el 4.º cuarto
+// se va directo a la ronda de penales, que se guarda como "período 5".
+export const SHOOTOUT = 5
+export const isShootout = (e: { period: number }) => e.period >= SHOOTOUT
+export const periodName = (p: number) => (p < SHOOTOUT ? `cuarto ${p}` : 'ronda de penales')
+export const thePeriod = (p: number) => (p < SHOOTOUT ? `el cuarto ${p}` : 'la ronda de penales')
+export const periodShort = (p: number) => (p < SHOOTOUT ? `C${p}` : 'Pen')
+
+// Marcador del juego (sin la tanda) y de la ronda de penales
+export const goalsOf = (events: LocalEvent[], teamId: string) =>
+  events.filter((e) => e.type === 'gol' && e.team_id === teamId && !isShootout(e)).length
+export const shootoutGoalsOf = (events: LocalEvent[], teamId: string) =>
+  events.filter((e) => e.type === 'gol' && e.team_id === teamId && isShootout(e)).length
 
 // 332 -> "5:32"
 export const formatClock = (s: number | null) =>
@@ -127,10 +139,14 @@ export function describe(e: LocalEvent, players: GamePlayer[], teamName: (id: st
   }
   const a = actionFor(e.type)
   if (e.type === 'tiempo_muerto') return `Tiempo pedido ${teamName(e.team_id)}`
-  if (e.type === 'inicio_cuarto') return `Comienza el ${periodName(e.period)}`
-  if (e.type === 'fin_cuarto') return `Termina el ${periodName(e.period)}`
+  if (e.type === 'inicio_cuarto') return `Comienza ${thePeriod(e.period)}`
+  if (e.type === 'fin_cuarto') return `Termina ${thePeriod(e.period)}`
   if (e.type === 'cambio' && e.details.portero) return `Portero activo ${teamName(e.team_id)}: ${p(e.player_id)}`
   if (e.type === 'perdida' && !e.player_id) return `Pérdida por posesión (30 s) ${teamName(e.team_id)}`
+  if (isShootout(e) && (e.type === 'gol' || e.type === 'tiro_fallado')) {
+    const how = e.type === 'gol' ? 'Gol' : `Fallado${e.details.result ? ` (${String(e.details.result)})` : ''}`
+    return `Penal de la tanda ${teamName(e.team_id)} ${p(e.player_id)} · ${how}`.replace('  ', ' ')
+  }
   if (e.type === 'sprint') return `Sprint ganado por ${p(e.player_id)}${e.other_player_id ? ` vs ${p(e.other_player_id)}` : ''}`
   const parts = [`${a?.label ?? e.type} ${p(e.player_id)}`]
   if (e.details.assist_player_id) parts.push(`(asist. ${p(e.details.assist_player_id)})`)

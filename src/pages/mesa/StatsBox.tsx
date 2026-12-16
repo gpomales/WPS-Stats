@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import type { GamePlayer, LocalEvent } from '../../mesa/db'
 import type { Team } from '../../lib/types'
+import { isShootout } from '../../mesa/actions'
 
 // Caja de estadísticas en vivo para que la mesa compare con la planilla oficial.
-export default function StatsBox({ events, players, home, away }: {
+export default function StatsBox({ events: allEvents, players, home, away }: {
   events: LocalEvent[] // solo jugadas vigentes (sin borradas)
   players: GamePlayer[]
   home: Team
@@ -11,6 +12,9 @@ export default function StatsBox({ events, players, home, away }: {
 }) {
   const [tab, setTab] = useState<'jugadores' | 'equipos'>('jugadores')
 
+  // La ronda de penales no suma a las estadísticas del juego
+  const events = allEvents.filter((e) => !isShootout(e))
+  const tanda = allEvents.filter(isShootout)
   const count = (fn: (e: LocalEvent) => boolean) => events.filter(fn).length
   const byPlayer = (id: string) => ({
     // Faltas personales: expulsiones + penales (3 = fuera del juego)
@@ -34,7 +38,10 @@ export default function StatsBox({ events, players, home, away }: {
       ['Pérdidas por 30 s', count((e) => e.type === 'perdida' && mine(e) && e.details.kind === 'posesion')],
       ['Sprints ganados', count((e) => e.type === 'sprint' && mine(e))],
       ['Tiempos pedidos', count((e) => e.type === 'tiempo_muerto' && mine(e))],
-    ] as const
+      ...(tanda.length
+        ? [['Ronda de penales (goles/tiros)', `${tanda.filter((e) => e.type === 'gol' && mine(e)).length}/${tanda.filter((e) => (e.type === 'gol' || e.type === 'tiro_fallado') && mine(e)).length}`]]
+        : []),
+    ] as [string, number | string][]
   }
 
   const fouls = (n: number) => (
