@@ -60,3 +60,30 @@ button.big { font-size: 1.2rem; padding: 18px 24px; }
 .del { background: none; color: #90a4ae; padding: 4px 8px; }
 .confirm { display: flex; gap: 6px; align-items: center; font-size: 0.85rem; }
 .confirm button { padding: 4px 8px; }
+
+/* ---- Ronda 1 de ajustes ---- */
+.tabs { display: flex; gap: 6px; }
+.tabs button { background: #cfd8dc; color: #263238; font-weight: 600; }
+.tabs button.on { background: #0b2e4f; color: #fff; }
+.periods .state { font-weight: 600; }
+button.go { background: #2e7d32; font-weight: 700; padding: 10px 16px; }
+button.stop { background: #c62828; font-weight: 700; padding: 10px 16px; }
+.actions.locked .action { opacity: 0.4; }
+.roster { list-style: none; padding: 0; margin: 0; }
+.roster li { display: flex; align-items: center; gap: 8px; padding: 8px 4px; border-bottom: 1px solid var(--borde); }
+.roster li > button, .roster li > .tag { margin-left: auto; }
+.roster li.active { background: #fff8e1; }
+.mesa-log li.system { border-left-color: #ffb300; }
+.clock { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; }
+.clock input { width: 70px; font-size: 1.2rem; text-align: center; }
+.shotclock { margin-bottom: 12px; padding: 8px; background: #fff3e0; border-radius: 8px; }
+.statsbox { background: #fff; border-radius: 12px; padding: 12px; border: 1px solid var(--borde); }
+.statsbox-scroll { max-height: 320px; overflow-y: auto; margin-top: 8px; }
+.statsbox h4 { margin: 6px 0; }
+table.stats { margin: 0; font-size: 0.9rem; }
+table.stats th, table.stats td { padding: 4px 6px; text-align: center; }
+table.stats td:nth-child(2), table.stats th:nth-child(2) { text-align: left; }
+table.stats tr.out { background: #ffebee; color: #b71c1c; }
+.fouls { display: inline-flex; gap: 3px; }
+.fouls i { width: 11px; height: 11px; border-radius: 50%; border: 2px solid #c62828; display: inline-block; }
+.fouls i.on { background: #c62828; }
