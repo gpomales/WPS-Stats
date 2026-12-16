@@ -8,6 +8,9 @@ interface Score {
   game_id: string
   home_score: number
   away_score: number
+  // Ronda de penales (null si la base de datos aún no tiene la migración)
+  home_shootout?: number | null
+  away_shootout?: number | null
 }
 
 // Página pública provisional: lista de juegos con marcador.
@@ -47,6 +50,9 @@ export default function Home() {
                 {team(g.home_team_id)?.name} <b>{s?.home_score ?? 0}</b> – <b>{s?.away_score ?? 0}</b>{' '}
                 {team(g.away_team_id)?.name}
               </span>
+              {(s?.home_shootout || s?.away_shootout) ? (
+                <span className="muted">Penales {s.home_shootout ?? 0}–{s.away_shootout ?? 0}</span>
+              ) : null}
               </Link>
             </li>
           )
