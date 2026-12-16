@@ -74,6 +74,7 @@ export const ACTIONS: ActionDef[] = [
       values: [
         { value: 'pase', label: 'Pase malo' },
         { value: 'falta_ofensiva', label: 'Falta ofensiva' },
+        { value: 'dos_metros', label: '2 metros' },
         { value: 'otro', label: 'Otro' },
       ],
     },
