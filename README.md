@@ -83,3 +83,15 @@ La app se publica como Worker de Cloudflare (gratis) usando `wrangler.jsonc`.
 3. Web pública en vivo
 4. Estadísticas de temporada, líderes y perfiles públicos
 5. Índice de impacto propio (el plus/minus está en pausa)
+
+## Web pública
+
+| Ruta | Qué muestra |
+|---|---|
+| `/` | Juego en vivo, resultados y calendario, posiciones, líderes |
+| `/juego/:id` | Marcador, jugada por jugada y box score en vivo |
+| `/equipos`, `/equipo/:id` | Equipos; 6 vs 5, roster con estadísticas y juegos |
+| `/jugadores`, `/jugador/:id` | Buscador; perfil con temporada y juego por juego |
+| `/lideres` | Líderes por estadística y 6 vs 5 por equipo |
+
+Todo se actualiza en tiempo real. Los colores y fuentes están en `src/public/public.css` (variables `--wps-*`) y el logo de la liga en `src/public/brand.ts`. Los logos y colores de cada equipo, y las fotos de los jugadores, salen de lo que se llena en el admin (`logo_url`, `primary_color`, `photo_url`).
