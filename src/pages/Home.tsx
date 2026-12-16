@@ -38,6 +38,7 @@ export default function Home() {
           const s = score(g.id)
           return (
             <li key={g.id}>
+              <Link to={`/juego/${g.id}`} className="game-link">
               <span className="muted">
                 {g.game_number ? `Juego #${g.game_number}` : 'Juego'} ·{' '}
                 {g.status === 'en_vivo' ? <span className="live">● EN VIVO</span> : STATUS_LABELS[g.status]}
@@ -46,6 +47,7 @@ export default function Home() {
                 {team(g.home_team_id)?.name} <b>{s?.home_score ?? 0}</b> – <b>{s?.away_score ?? 0}</b>{' '}
                 {team(g.away_team_id)?.name}
               </span>
+              </Link>
             </li>
           )
         })}

@@ -44,3 +44,5 @@ th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--bor
 .edit-team { margin-bottom: 16px; }
 .edit-team summary { cursor: pointer; color: var(--azul); margin-bottom: 8px; }
 .live { color: #c62828; font-weight: 700; }
+.game-link { display: flex; flex-direction: column; color: inherit; text-decoration: none; }
+.game-link:hover .matchup { text-decoration: underline; }
