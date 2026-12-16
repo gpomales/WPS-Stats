@@ -28,14 +28,19 @@ export default function StatsBox({ events: allEvents, players, home, away }: {
   })
   const byTeam = (t: Team) => {
     const mine = (e: LocalEvent) => e.team_id === t.id
+    const rival = (e: LocalEvent) => e.team_id !== null && e.team_id !== t.id
     return [
       ['Goles', count((e) => e.type === 'gol' && mine(e))],
       ['Tiros', count((e) => (e.type === 'gol' || e.type === 'tiro_fallado') && mine(e))],
       ['Expulsiones', count((e) => e.type === 'expulsion' && mine(e))],
       ['Penales cometidos', count((e) => e.type === 'penal' && mine(e))],
+      // Superioridades (6 vs 5): goles en superioridad / expulsiones que provocó el equipo
+      ['6 vs 5 (goles/superioridades)', `${count((e) => e.type === 'gol' && mine(e) && e.details.situation === 'superioridad')}/${count((e) => e.type === 'expulsion' && rival(e))}`],
       ['Robos', count((e) => e.type === 'robo' && mine(e))],
-      ['Pérdidas', count((e) => (e.type === 'perdida' && mine(e)) || (e.type === 'robo' && !mine(e) && e.team_id !== null))],
-      ['Pérdidas por 30 s', count((e) => e.type === 'perdida' && mine(e) && e.details.kind === 'posesion')],
+      // Tiros del rival que este equipo bloqueó o atajó
+      ['Bloqueos', count((e) => e.type === 'tiro_fallado' && rival(e) && e.details.result === 'bloqueado')],
+      ['Atajadas', count((e) => e.type === 'tiro_fallado' && rival(e) && e.details.result === 'atajado')],
+      ['Pérdidas', count((e) => (e.type === 'perdida' && mine(e)) || (e.type === 'robo' && rival(e)))],
       ['Sprints ganados', count((e) => e.type === 'sprint' && mine(e))],
       ['Tiempos pedidos', count((e) => e.type === 'tiempo_muerto' && mine(e))],
       ...(tanda.length
