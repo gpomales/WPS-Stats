@@ -134,7 +134,7 @@
 .pub-banner h1 { font-size: clamp(2rem, 5vw, 3rem); line-height: 1.05; }
 .pub-banner p { margin: 4px 0 0; color: #d5e1ec; }
 .pub-banner h1, .pub-banner p, .pub-banner .tag { text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45); }
-.pub-banner .tag { color: var(--wps-amarillo); font-family: var(--wps-titulos); font-weight: 700; letter-spacing: 0.02em; text-transform: uppercase; font-size: 0.9rem; }
+.pub-banner .tag { color: var(--wps-amarillo); font-family: var(--wps-titulos); font-weight: 700; letter-spacing: 0.02em; text-transform: uppercase; font-size: 0.9rem; background: none; padding: 0; border: 0; }
 .pub-banner.home { min-height: 340px; }
 .pub-banner.home img.logo { height: 150px; }
 .pub-banner.slim { min-height: 170px; }
