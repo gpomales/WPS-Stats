@@ -46,3 +46,26 @@ th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--bor
 .live { color: #c62828; font-weight: 700; }
 .game-link { display: flex; flex-direction: column; color: inherit; text-decoration: none; }
 .game-link:hover .matchup { text-decoration: underline; }
+
+/* Revisar y validar un juego (Administración) */
+.review-head .matchup { font-size: 1.3rem; margin-bottom: 6px; }
+.review-steps { margin: 10px 0; padding-left: 20px; font-size: 0.9rem; }
+.tag.ok { background: #e1f3e6; color: #1b6b34; }
+.review-warn { background: #fff7e0; border-color: #f1d27a; }
+.review-warn p { margin: 4px 0; }
+.review-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; align-items: start; }
+.review-grid h2 { margin: 8px 0; }
+.review-table td { padding: 6px 8px; font-size: 0.92rem; }
+.review-table td.actions { white-space: nowrap; }
+.review-table td.actions span { display: inline-flex; gap: 12px; }
+.review-grid aside { position: sticky; top: 12px; }
+.review-grid .statsbox-scroll { max-height: none; overflow-x: auto; }
+.review-grid .two-teams { display: grid; grid-template-columns: 1fr; gap: 10px; }
+.review-table tr.deleted td { color: #9aa4ae; text-decoration: line-through; }
+.review-table tr.deleted td.actions { text-decoration: none; }
+.review-table tr.incomplete { background: #fffaf0; }
+.review-table .warn { color: #b26a00; }
+.review-editor { border-color: var(--azul); }
+.review-editor h3 { margin: 0 0 8px; }
+.review-editor .grid { margin-bottom: 12px; }
+@media (max-width: 900px) { .review-grid { grid-template-columns: 1fr; } }
