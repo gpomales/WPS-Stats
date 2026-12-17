@@ -1,9 +1,22 @@
 // Identidad de la liga en la web pública.
-// Para cambiar el look: los colores y las fuentes están en public.css
-// (variables --wps-*), y el logo aquí. Pon el archivo en /public y
-// escribe su ruta, por ejemplo '/logo-liga.png'.
+// Colores y fuentes: variables --wps-* en public.css.
+// Logos en /public/brand y fotos en /public/fotos.
 export const LEAGUE = {
-  name: 'Liga de Waterpolo Superior',
+  name: 'Water Polo Superior',
+  fullName: 'Liga de Waterpolo Superior',
   short: 'WPS',
-  logo: null as string | null,
+  tagline: 'La batalla es en el agua',
+  escudo: '/brand/escudo.png', // a color, sin texto (encabezado)
+  logoBlanco: '/brand/logo-blanco.png', // blanco con texto (sobre fotos)
+  logoHorizontal: '/brand/logo-horizontal.png', // a color, horizontal (planilla)
+}
+
+// Fotos de acción para los encabezados de cada página
+export const PHOTOS = {
+  inicio: '/fotos/tiro.jpg',
+  equipos: '/fotos/gorro-rojo.jpg',
+  jugadores: '/fotos/jugador.jpg',
+  lideres: '/fotos/portero.jpg',
+  equipo: '/fotos/defensa.jpg',
+  juego: '/fotos/celebracion.jpg',
 }

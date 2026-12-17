@@ -7,7 +7,8 @@ import {
   activeSeason, dateLabel, played, rows, standings, useLoad, winner,
   type PlayerSeasonStats, type Score, type TeamGameStats,
 } from '../../public/data'
-import { TeamLogo } from '../../public/Layout'
+import { PageBanner, TeamLogo } from '../../public/Layout'
+import { LEAGUE, PHOTOS } from '../../public/brand'
 import { playersWithTeams } from './shared'
 
 export default function PublicHome() {
@@ -70,6 +71,15 @@ export default function PublicHome() {
 
   return (
     <>
+      <PageBanner photo={PHOTOS.inicio} size="home">
+        <img className="logo" src={LEAGUE.logoBlanco} alt={LEAGUE.fullName} />
+        <div>
+          <span className="tag">{season?.name ?? LEAGUE.fullName}</span>
+          <h1>{LEAGUE.tagline}</h1>
+          <p>Resultados, estadísticas y jugada por jugada en vivo.</p>
+        </div>
+      </PageBanner>
+
       {live && liveInfo && <LiveGame game={live} home={team(live.home_team_id)} away={team(live.away_team_id)} score={score(live.id)} {...liveInfo} />}
 
       <div className="pub-row">

@@ -3,16 +3,21 @@
    Cambia estas variables para cambiar colores y fuentes en toda la web.
    ===================================================================== */
 .pub {
-  --wps-fondo: #f3f6f9;
-  --wps-oscuro: #0b1e33;      /* encabezado y tarjetas destacadas */
-  --wps-oscuro-2: #13304f;
-  --wps-acento: #0077b6;      /* botones */
-  --wps-acento-texto: #005f8f; /* enlaces y números destacados */
-  --wps-claro: #8fd3f2;
+  /* Colores oficiales del logo */
+  --wps-rojo: #ed1c24;
+  --wps-azul: #0074b3;
+  --wps-amarillo: #f5d72a;
+
+  --wps-fondo: #f2f6fa;
+  --wps-oscuro: #0a2540;       /* encabezado y tarjetas destacadas */
+  --wps-oscuro-2: #123a63;
+  --wps-acento: #c8102e;       /* botones (rojo un poco más oscuro para que el texto blanco se lea) */
+  --wps-acento-texto: #0067a0; /* enlaces y números destacados (azul del logo, legible) */
+  --wps-claro: var(--wps-amarillo);
   --wps-vivo: #ff8a80;
-  --wps-texto: #13202e;
+  --wps-texto: #10213a;
   --wps-gris: #4a5a6a;
-  --wps-borde: #dce4eb;
+  --wps-borde: #d6e0ea;
   --wps-linea: #e3e9ef;
   --wps-titulos: 'Space Grotesk', Inter, system-ui, sans-serif;
   --wps-cuerpo: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -26,11 +31,12 @@
 .pub h1, .pub h2, .pub h3 { font-family: var(--wps-titulos); margin: 0; }
 .pub h2 { font-size: 1.4rem; }
 
-.pub-header { background: var(--wps-oscuro); color: #fff; }
+.pub-header { background: var(--wps-oscuro); color: #fff; border-bottom: 4px solid var(--wps-rojo); }
 .pub-header .in { max-width: 1200px; margin: 0 auto; padding: 12px 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 28px; }
 .pub-brand { display: flex; align-items: center; gap: 10px; color: #fff !important; text-decoration: none; font-family: var(--wps-titulos); font-weight: 700; font-size: 1.1rem; }
 .pub-brand .mark { width: 40px; height: 40px; border-radius: 10px; background: var(--wps-acento); display: flex; align-items: center; justify-content: center; }
-.pub-brand img { height: 40px; }
+.pub-brand img { height: 52px; }
+.pub-brand small { display: block; font-family: var(--wps-cuerpo); font-weight: 500; font-size: 0.75rem; color: #b8c7d6; }
 .pub-nav { display: flex; flex-wrap: wrap; gap: 4px 22px; margin-left: auto; }
 .pub-nav a { color: #fff; text-decoration: none; font-weight: 500; padding: 8px 2px; border-bottom: 2px solid transparent; }
 .pub-nav a.active { border-bottom-color: var(--wps-claro); }
@@ -120,3 +126,26 @@
 /* La página del juego en vivo dentro de la web pública */
 .pub .game-page { max-width: none; padding: 0; }
 .pub-table tbody th.l { white-space: normal; min-width: 140px; }
+
+/* Banda con foto (inicio y listas) */
+.pub-banner { position: relative; border-radius: 18px; overflow: hidden; color: #fff; min-height: 220px; display: flex; align-items: flex-end; background: var(--wps-oscuro) center / cover no-repeat; }
+.pub-banner::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(10, 37, 64, 0.92) 0%, rgba(10, 37, 64, 0.55) 55%, rgba(10, 37, 64, 0.15) 100%); }
+.pub-banner .in { position: relative; padding: 28px; display: flex; flex-wrap: wrap; align-items: center; gap: 18px 24px; }
+.pub-banner h1 { font-size: clamp(2rem, 5vw, 3rem); line-height: 1.05; }
+.pub-banner p { margin: 4px 0 0; color: #d5e1ec; }
+.pub-banner h1, .pub-banner p, .pub-banner .tag { text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45); }
+.pub-banner .tag { color: var(--wps-amarillo); font-family: var(--wps-titulos); font-weight: 700; letter-spacing: 0.02em; text-transform: uppercase; font-size: 0.9rem; }
+.pub-banner.home { min-height: 340px; }
+.pub-banner.home img.logo { height: 150px; }
+.pub-banner.slim { min-height: 170px; }
+
+/* Héroes oscuros con una franja de la liga */
+.pub-hero { border-top: 4px solid var(--wps-rojo); }
+.pub-hero .live { color: var(--wps-vivo); }
+.pub-stat .v { color: var(--wps-acento-texto); }
+.pub-stat.featured { border-color: var(--wps-rojo); }
+
+.pub-footer { background: var(--wps-oscuro); color: #b8c7d6; margin-top: 24px; border-top: 4px solid var(--wps-rojo); }
+.pub-footer .in { max-width: 1200px; margin: 0 auto; padding: 24px 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; font-size: 0.9rem; }
+.pub-footer img { height: 64px; }
+.pub-footer a { color: #fff; }

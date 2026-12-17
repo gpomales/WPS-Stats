@@ -3,6 +3,8 @@ import { supabase } from '../../lib/supabase'
 import { playerName } from '../../lib/types'
 import { activeSeason, pct, played, rows, useLoad, type PlayerSeasonStats, type TeamGameStats } from '../../public/data'
 import { playersWithTeams } from './shared'
+import { PageBanner } from '../../public/Layout'
+import { PHOTOS } from '../../public/brand'
 
 const TOP = 5
 
@@ -62,10 +64,7 @@ export default function Leaders() {
 
   return (
     <>
-      <div className="pub-sec-head">
-        <h1>Líderes de la liga</h1>
-        <span className="pub-muted">{season?.name}</span>
-      </div>
+      <PageBanner photo={PHOTOS.lideres} title="Líderes de la liga" sub={season?.name} />
       <div className="pub-leaders">
         {board('Goles', 'Goles', (s) => s.goles)}
         {board('Asistencias', 'Asist', (s) => s.asistencias)}
