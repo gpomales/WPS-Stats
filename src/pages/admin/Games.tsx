@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { Link } from 'react-router'
 import { supabase } from '../../lib/supabase'
 import { useTable } from '../../lib/useTable'
 import { STATUS_LABELS, type Game, type GameStatus, type Season, type Team } from '../../lib/types'
@@ -85,7 +86,7 @@ export default function Games() {
       </form>
 
       <table>
-        <thead><tr><th>#</th><th>Jornada</th><th>Fecha</th><th>Juego</th><th>Estado</th></tr></thead>
+        <thead><tr><th>#</th><th>Jornada</th><th>Fecha</th><th>Juego</th><th>Estado</th><th></th></tr></thead>
         <tbody>
           {games.rows.map((g) => (
             <tr key={g.id}>
@@ -97,6 +98,11 @@ export default function Games() {
                 <select value={g.status} onChange={(e) => setStatus(g.id, e.target.value as GameStatus)}>
                   {Object.entries(STATUS_LABELS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
                 </select>
+              </td>
+              <td>
+                {g.status !== 'programado' && (
+                  <Link to={`/admin/juegos/${g.id}`}>{g.status === 'validado' ? 'Ver revisión' : 'Revisar y validar'}</Link>
+                )}
               </td>
             </tr>
           ))}

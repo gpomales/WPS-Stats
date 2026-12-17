@@ -97,6 +97,8 @@ export default function GamePage() {
         <div className="side"><span className="team away">{away.short_name}</span><small>{away.name}</small></div>
         {shootout && <p className="game-pen">Penales {pen(home.id)} – {pen(away.id)}</p>}
         <p className={`game-state ${inPlay ? 'live' : ''}`}>{inPlay && '● '}{state}</p>
+        {game.status === 'validado' && <p className="game-badge ok">✔ Stats oficiales · revisadas contra la planilla</p>}
+        {game.status === 'final' && <p className="game-badge">Stats en revisión</p>}
       </section>
 
       <div className="game-grid">

@@ -98,6 +98,8 @@ table.stats tr.out { background: #ffebee; color: #b71c1c; }
 .game-score .nums { display: flex; gap: 10px; font-size: 2.6rem; font-variant-numeric: tabular-nums; }
 .game-state { grid-column: 1 / -1; margin: 0; color: #555; }
 .game-state.live { color: #c62828; font-weight: 700; }
+.game-badge { grid-column: 1 / -1; justify-self: center; margin: 4px 0 0; font-size: 0.85rem; padding: 3px 10px; border-radius: 999px; background: #eef1f4; color: #5b6670; }
+.game-badge.ok { background: #e1f3e6; color: #1b6b34; font-weight: 600; }
 .game-page .statsbox-scroll { max-height: none; overflow-x: auto; }
 .game-page .two-teams { grid-template-columns: 1fr; display: grid; gap: 10px; }
 .game-page table.stats { width: 100%; }

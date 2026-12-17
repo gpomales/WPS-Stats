@@ -1,6 +1,6 @@
 import { BrowserRouter, Navigate, NavLink, Outlet, Route, Routes } from 'react-router'
 import { isConfigured, supabase } from './lib/supabase'
-import { useSession } from './lib/useSession'
+import { useStaff } from './lib/useStaff'
 import Login from './pages/Login'
 import PublicLayout from './public/Layout'
 import PublicHome from './pages/public/PublicHome'
@@ -15,22 +15,40 @@ import Teams from './pages/admin/Teams'
 import TeamDetail from './pages/admin/TeamDetail'
 import Seasons from './pages/admin/Seasons'
 import Games from './pages/admin/Games'
+import GameReview from './pages/admin/GameReview'
+import Staff from './pages/admin/Staff'
 import MesaHome from './pages/mesa/MesaHome'
 import MesaGame from './pages/mesa/MesaGame'
 import GamePage from './pages/GamePage'
 
-// Exige sesión iniciada (personal de la liga)
-function RequireSession({ children }: { children: React.ReactNode }) {
-  const { session, loading } = useSession()
+// Cuenta creada pero sin invitación: no tiene permisos.
+function NoAccess() {
+  return (
+    <main className="container narrow">
+      <h1>Sin acceso todavía</h1>
+      <p>Tu cuenta existe, pero ningún administrador de la liga la ha invitado.</p>
+      <p className="muted">Pídele al administrador que te añada en Administración › Personal con este mismo correo, y vuelve a entrar.</p>
+      <button onClick={() => supabase.auth.signOut()}>Salir</button>
+    </main>
+  )
+}
+
+// La mesa: cualquier persona del personal (admin u oficial)
+function RequireStaff({ children }: { children: React.ReactNode }) {
+  const { session, loading, role } = useStaff()
   if (loading) return <p className="container">Cargando…</p>
   if (!session) return <Navigate to="/login" replace />
+  if (!role) return <NoAccess />
   return <>{children}</>
 }
 
+// Administración: solo administradores. Los oficiales van a la mesa.
 function AdminLayout() {
-  const { session, loading } = useSession()
+  const { session, loading, role } = useStaff()
   if (loading) return <p className="container">Cargando…</p>
   if (!session) return <Navigate to="/login" replace />
+  if (!role) return <NoAccess />
+  if (role === 'oficial') return <Navigate to="/mesa" replace />
 
   return (
     <>
@@ -41,6 +59,7 @@ function AdminLayout() {
           <NavLink to="/admin/equipos">Equipos</NavLink>
           <NavLink to="/admin/temporadas">Temporadas</NavLink>
           <NavLink to="/admin/juegos">Juegos</NavLink>
+          <NavLink to="/admin/personal">Personal</NavLink>
           <NavLink to="/mesa">Mesa</NavLink>
           <NavLink to="/">Web pública</NavLink>
         </nav>
@@ -82,8 +101,8 @@ export default function App() {
         </Route>
         <Route path="/juego/:id/planilla" element={<Planilla />} />
         <Route path="/login" element={<Login />} />
-        <Route path="/mesa" element={<RequireSession><MesaHome /></RequireSession>} />
-        <Route path="/mesa/:id" element={<RequireSession><MesaGame /></RequireSession>} />
+        <Route path="/mesa" element={<RequireStaff><MesaHome /></RequireStaff>} />
+        <Route path="/mesa/:id" element={<RequireStaff><MesaGame /></RequireStaff>} />
         <Route path="/admin" element={<AdminLayout />}>
           <Route index element={<Navigate to="jugadores" replace />} />
           <Route path="jugadores" element={<Players />} />
@@ -92,6 +111,8 @@ export default function App() {
           <Route path="equipos/:id" element={<TeamDetail />} />
           <Route path="temporadas" element={<Seasons />} />
           <Route path="juegos" element={<Games />} />
+          <Route path="juegos/:id" element={<GameReview />} />
+          <Route path="personal" element={<Staff />} />
         </Route>
       </Routes>
     </BrowserRouter>

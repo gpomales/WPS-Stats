@@ -60,6 +60,7 @@ export interface Game {
   away_team_id: string
   status: GameStatus
   notes: string | null
+  validated_at?: string | null
 }
 
 export const POSITIONS: { value: PlayerPosition; label: string }[] = [

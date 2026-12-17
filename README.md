@@ -76,6 +76,18 @@ La app se publica como Worker de Cloudflare (gratis) usando `wrangler.jsonc`.
 - No hay reloj de juego: se guarda el cuarto y la hora real del dispositivo.
 - Cada oficial necesita su propio usuario: créalo en Supabase (Authentication > Users) y añádelo a `staff` con `role = 'oficial'`.
 
+## Oficiales de mesa (`/admin/personal`)
+
+1. El admin escribe el nombre y correo del oficial en **Administración › Personal** y escoge el rol.
+2. El oficial va a `/login` › "¿Te invitaron como oficial? Crea tu cuenta", con **ese mismo correo** y su propia contraseña.
+3. Al crear la cuenta, la base de datos le da acceso solo (trigger `wps_accept_invite`). Los oficiales solo ven la mesa; los administradores ven todo.
+
+Configuración de Supabase (una vez): en **Authentication › URL Configuration** pon como *Site URL* la dirección de producción, para que el enlace del correo de confirmación lleve a la app.
+
+## Revisar y validar un juego (`/admin/juegos/:id`)
+
+Después del juego, compara contra la planilla en papel. Puedes corregir, borrar (y restaurar) o añadir jugadas, y luego **Marcar como validado**. La página pública del juego muestra "Stats oficiales" cuando está validado y "Stats en revisión" mientras está en Final.
+
 ## Fases
 
 1. ✅ Base de datos y administración
