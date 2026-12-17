@@ -86,7 +86,10 @@ export default function GamePage() {
 
   return (
     <div className="game-page">
-      <p><Link to="/">← Resultados</Link></p>
+      <p style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
+        <Link to="/">← Resultados</Link>
+        <Link to={`/juego/${game.id}/planilla`}>Ver planilla oficial (PDF)</Link>
+      </p>
 
       <section className="game-score">
         <div className="side"><span className="team home">{home.short_name}</span><small>{home.name}</small></div>

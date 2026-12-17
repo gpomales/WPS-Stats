@@ -3,14 +3,15 @@ import { Link } from 'react-router'
 import { supabase } from '../../lib/supabase'
 import { POSITIONS, playerName, type Team } from '../../lib/types'
 import { activeSeason, rows, useLoad } from '../../public/data'
-import { TeamLogo } from '../../public/Layout'
+import { PageBanner, TeamLogo } from '../../public/Layout'
+import { PHOTOS } from '../../public/brand'
 import { playersWithTeams } from './shared'
 
 export function TeamsList() {
   const teams = useLoad(() => rows<Team>(supabase.from('teams').select('*').order('name')), [])
   return (
     <section className="pub-sec">
-      <h1>Equipos</h1>
+      <PageBanner photo={PHOTOS.equipos} title="Equipos" />
       <ul className="pub-list">
         {(teams ?? []).map((t) => (
           <li key={t.id}>
@@ -33,8 +34,8 @@ export function PlayersList() {
     .filter((x) => norm(`${playerName(x.p)} ${x.team?.name}`).includes(norm(q)))
   return (
     <section className="pub-sec">
+      <PageBanner photo={PHOTOS.jugadores} title="Jugadores" />
       <div className="pub-sec-head">
-        <h1>Jugadores</h1>
         <input className="pub-search" type="search" placeholder="Buscar por nombre o equipo" aria-label="Buscar jugador" value={q} onChange={(e) => setQ(e.target.value)} />
       </div>
       <ul className="pub-list">

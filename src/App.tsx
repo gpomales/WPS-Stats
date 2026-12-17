@@ -8,6 +8,7 @@ import PlayerPage from './pages/public/PlayerPage'
 import TeamPage from './pages/public/TeamPage'
 import Leaders from './pages/public/Leaders'
 import { PlayersList, TeamsList } from './pages/public/Lists'
+import Planilla from './pages/public/Planilla'
 import Players from './pages/admin/Players'
 import PlayerEdit from './pages/admin/PlayerEdit'
 import Teams from './pages/admin/Teams'
@@ -79,6 +80,7 @@ export default function App() {
           <Route path="/jugador/:id" element={<PlayerPage />} />
           <Route path="/lideres" element={<Leaders />} />
         </Route>
+        <Route path="/juego/:id/planilla" element={<Planilla />} />
         <Route path="/login" element={<Login />} />
         <Route path="/mesa" element={<RequireSession><MesaHome /></RequireSession>} />
         <Route path="/mesa/:id" element={<RequireSession><MesaGame /></RequireSession>} />
