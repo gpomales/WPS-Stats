@@ -101,7 +101,10 @@ export default function Games() {
               </td>
               <td>
                 {g.status !== 'programado' && (
-                  <Link to={`/admin/juegos/${g.id}`}>{g.status === 'validado' ? 'Ver revisión' : 'Revisar y validar'}</Link>
+                  <span className="row">
+                    <Link to={`/admin/juegos/${g.id}`}>{g.status === 'validado' ? 'Ver revisión' : 'Revisar y validar'}</Link>
+                    <Link to={`/admin/juegos/${g.id}/instagram`}>Instagram</Link>
+                  </span>
                 )}
               </td>
             </tr>

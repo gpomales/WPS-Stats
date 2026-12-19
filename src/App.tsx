@@ -17,6 +17,7 @@ import Seasons from './pages/admin/Seasons'
 import Games from './pages/admin/Games'
 import GameReview from './pages/admin/GameReview'
 import Staff from './pages/admin/Staff'
+import Instagram from './pages/admin/Instagram'
 import MesaHome from './pages/mesa/MesaHome'
 import MesaGame from './pages/mesa/MesaGame'
 import GamePage from './pages/GamePage'
@@ -112,6 +113,7 @@ export default function App() {
           <Route path="temporadas" element={<Seasons />} />
           <Route path="juegos" element={<Games />} />
           <Route path="juegos/:id" element={<GameReview />} />
+          <Route path="juegos/:id/instagram" element={<Instagram />} />
           <Route path="personal" element={<Staff />} />
         </Route>
       </Routes>
