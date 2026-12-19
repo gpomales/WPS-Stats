@@ -88,6 +88,10 @@ Configuración de Supabase (una vez): en **Authentication › URL Configuration*
 
 Después del juego, compara contra la planilla en papel. Puedes corregir, borrar (y restaurar) o añadir jugadas, y luego **Marcar como validado**. La página pública del juego muestra "Stats oficiales" cuando está validado y "Stats en revisión" mientras está en Final.
 
+## Imágenes para Instagram (`/admin/juegos/:id/instagram`)
+
+Tres plantillas (resultado final, jugador del partido y 2 destacados por equipo) que se descargan como PNG transparente de 1080×1350. El sistema sugiere al jugador del partido y a los destacados; se pueden cambiar. La persona de redes pone su foto debajo. La frase del pie se escoge entre el eslogan y la línea de campaña de `src/public/brand.ts`.
+
 ## Fases
 
 1. ✅ Base de datos y administración

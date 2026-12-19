@@ -255,6 +255,7 @@ export default function GameReview() {
       <p className="row between">
         <Link to="/admin/juegos">← Juegos</Link>
         <span className="row">
+          <Link to={`/admin/juegos/${game.id}/instagram`}>Imágenes para Instagram</Link>
           <a href={`/juego/${game.id}/planilla`} target="_blank" rel="noreferrer">Planilla (PDF)</a>
           <a href={`/juego/${game.id}`} target="_blank" rel="noreferrer">Página pública</a>
         </span>

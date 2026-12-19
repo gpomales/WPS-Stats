@@ -5,7 +5,8 @@ export const LEAGUE = {
   name: 'Water Polo Superior',
   fullName: 'Liga de Waterpolo Superior',
   short: 'WPS',
-  tagline: 'La batalla es en el agua',
+  tagline: 'Sumérgete en la adrenalina', // eslogan oficial (web, transmisiones)
+  campaign: 'La batalla es en el agua', // línea de campaña (resultados, jornadas especiales)
   escudo: '/brand/escudo.png', // a color, sin texto (encabezado)
   logoBlanco: '/brand/logo-blanco.png', // blanco con texto (sobre fotos)
   logoHorizontal: '/brand/logo-horizontal.png', // a color, horizontal (planilla)
